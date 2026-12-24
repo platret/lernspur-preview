@@ -1,0 +1,117 @@
+import type { Plugin } from 'vite';
+import { origin, pages, shareImage, type Page } from './pages';
+
+/*
+ * The parts every page shares. An HTML file in site/ asks for them with a comment:
+ *   <!--@head-->    title, description, canonical, share tags and icons
+ *   <!--@header-->  skip link, name and menu
+ *   <!--@footer-->  footer
+ *   <!--@arrow-->   <!--@star-->   <!--@app-store-->
+ * They are filled in when the site is built, so the pages read fine without scripts.
+ */
+
+const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>';
+const star = '<svg viewBox="0 0 80 80" fill="currentColor" aria-hidden="true"><path d="m40 0 8 28 26-15-15 27 21 8-28 7-12 25-8-28L6 67l15-27L0 32l28-7z"/></svg>';
+const appStore = '<div class="store-availability"><span>Get the app · bald verfügbar</span><button class="store-button" type="button" disabled aria-label="Get the app – bald im App Store verfügbar"><img src="/vendor/app-store-badge.svg" width="120" height="40" alt="Download on the App Store" /></button></div>';
+const mark = '<svg class="shell-mark" viewBox="0 0 100 100" width="36" height="36" aria-hidden="true"><rect width="100" height="100" rx="28" fill="#334f40"/><path d="M34 28v32q0 13 13 13h23" fill="none" stroke="#f7f5ed" stroke-width="9" stroke-linecap="round"/><circle cx="69" cy="33" r="6.5" fill="#ccde94"/></svg>';
+
+const menu = [
+  { slug: 'walkthrough', label: 'Demo' },
+  { slug: 'native', label: 'App-Einblicke' },
+  { slug: '#plus', label: 'Free & Plus' },
+  { slug: 'release', label: 'Version 1.0' },
+  { slug: 'support', label: 'Hilfe' },
+];
+const footerLinks = [
+  { slug: 'walkthrough', label: 'Demo' },
+  { slug: 'native', label: 'App-Einblicke' },
+  { slug: 'release', label: 'Version 1.0' },
+  { slug: 'support', label: 'Hilfe & Kontakt' },
+  { slug: 'privacy', label: 'Datenschutz' },
+];
+
+const text = (value: string) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const address = (page: Page) => `${origin}/${page.slug}`;
+const missing = (page: Page) => page.slug === '404';
+/*
+ * Pages link to each other relatively, so the copy under /lernspur-preview/ works too.
+ * The 404 page can be shown at any depth, so it names the full address.
+ */
+const link = (page: Page, slug: string) => `${missing(page) ? origin : '.'}/${slug}`;
+const anchor = (page: Page) => (item: { slug: string; label: string }) =>
+  `<a href="${link(page, item.slug)}"${item.slug === page.slug ? ' aria-current="page"' : ''}>${text(item.label)}</a>`;
+
+function head(page: Page): string {
+  const title = text(page.title);
+  const description = text(page.description);
+  const basics = `<meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f5f3eb" />
+    <title>${title}</title>
+    <meta name="description" content="${description}" />`;
+  if (missing(page)) return `${basics}
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,${encodeURIComponent(mark.replace('<svg class="shell-mark"', '<svg xmlns="http://www.w3.org/2000/svg"'))}" />`;
+  return `${basics}
+    <link rel="canonical" href="${address(page)}" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="apple-touch-icon" href="/app-icon.png" />
+    <meta property="og:site_name" content="Lernspur" />
+    <meta property="og:locale" content="de_CH" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="${address(page)}" />
+    <meta property="og:title" content="${title}" />
+    <meta property="og:description" content="${description}" />
+    <meta property="og:image" content="${shareImage.url}" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="${shareImage.width}" />
+    <meta property="og:image:height" content="${shareImage.height}" />
+    <meta property="og:image:alt" content="${text(shareImage.alt)}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${title}" />
+    <meta name="twitter:description" content="${description}" />
+    <meta name="twitter:image" content="${shareImage.url}" />
+    <meta name="twitter:image:alt" content="${text(shareImage.alt)}" />`;
+}
+
+/* The menu is a popover: on phones the browser opens and closes it, also without scripts. */
+function header(page: Page): string {
+  const home = page.slug === '';
+  return `<a class="skip-link" href="#main">Zum Inhalt</a>
+    <header class="shell-header">
+      <a class="shell-brand" href="${home ? '#' : link(page, '')}" aria-label="lernspur, ${home ? 'nach oben' : 'zur Startseite'}">${mark}<span>lernspur</span></a>
+      <nav class="shell-nav" id="menu" popover aria-label="Hauptmenü">${menu.map(anchor(page)).join('')}</nav>
+      <span class="shell-status">Bald im App Store</span>
+      <button class="shell-menu" type="button" popovertarget="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>Menü</button>
+    </header>`;
+}
+
+function footer(page: Page): string {
+  return `<footer class="shell-footer">
+      <div><a class="shell-brand" href="${page.slug === '' ? '#' : link(page, '')}" aria-label="lernspur, ${page.slug === '' ? 'nach oben' : 'zur Startseite'}">${mark}<span>lernspur</span></a><p>Für deinen Lernweg. In deinem Tempo.</p></div>
+      <nav aria-label="Weitere Seiten">${footerLinks.map(anchor(page)).join('')}<a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Nutzungsbedingungen</a><a href="https://github.com/platret/lernspur-preview">GitHub</a></nav>
+      <p>© 2026 · Gemacht von <a href="https://alexplatret.com">Alex</a></p>
+    </footer>`;
+}
+
+const fileOf = (path: string) => path.replace(/^\//, '') || 'index.html';
+
+export function shell(): Plugin[] {
+  return [
+    {
+      name: 'lernspur-shell',
+      transformIndexHtml: {
+        order: 'pre',
+        handler(html, context) {
+          const page = pages[fileOf(context.path)];
+          if (!page) throw new Error(`${context.path} has no entry in build/pages.ts`);
+          const parts: Record<string, string> = { head: head(page), header: header(page), footer: footer(page), arrow, star, 'app-store': appStore };
+          return html.replace(/<!--@([\w-]+)-->/g, (comment, name: string) => {
+            if (!(name in parts)) throw new Error(`${context.path} asks for an unknown part: ${comment}`);
+            return parts[name];
+          });
+        },
+      },
+    },
+  ];
+}

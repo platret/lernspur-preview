@@ -1,8 +1,9 @@
 import { test, expect, type Page } from '@playwright/test';
 
-/** Everything a visitor reads or taps on the page, checked against the limits in shell.css. */
-function problems(page: Page) {
-  return page.evaluate(() => {
+/** Everything a visitor reads or taps on the page or in the running app of the hero, checked against the limits in shell.css. */
+function problems(page: Page, part: 'page' | 'hero app' = 'page') {
+  return page.evaluate(part => {
+    const root = part === 'page' ? document.body : document.querySelector('.live-app')!.shadowRoot!;
     const found: string[] = [];
     const visible = (el: Element) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && el.getBoundingClientRect().width > 1;
     const numbers = (color: string) => { const parts = color.match(/[\d.]+/g)!.map(Number); return parts.length < 4 ? [...parts, 1] : parts; };
@@ -20,11 +21,11 @@ function problems(page: Page) {
       }
       return layers.reduceRight((below, layer) => over(layer, below), [255, 255, 255, 1]);
     };
-    const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const texts = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     while (texts.nextNode()) {
       const text = texts.currentNode.textContent!.trim();
       const el = texts.currentNode.parentElement!;
-      if (!text || el.closest('[aria-hidden=true], script, noscript, .skip-link, .sr-only') || !visible(el)) continue;
+      if (!text || el.closest('[aria-hidden=true], script, style, noscript, .statusbar, .skip-link, .sr-only') || !visible(el)) continue;
       const style = getComputedStyle(el);
       const size = parseFloat(style.fontSize);
       const back = ground(el);
@@ -33,14 +34,14 @@ function problems(page: Page) {
       if (size < 13) found.push(`${size}px: ${text.slice(0, 40)}`);
       if (contrast < (size >= 24 ? 3 : 4.5)) found.push(`contrast ${contrast.toFixed(2)}: ${text.slice(0, 40)}`);
     }
-    for (const el of document.querySelectorAll('a[href], button, summary, select, textarea, label:has(input)')) {
+    for (const el of root.querySelectorAll('a[href], button, summary, select, textarea, label:has(input)')) {
       // A link inside a sentence is as high as its line.
       if (!visible(el) || el.matches('.skip-link') || (el.closest('p') && getComputedStyle(el).display === 'inline')) continue;
       const { width, height } = el.getBoundingClientRect();
       if (Math.round(height) < 44 || Math.round(width) < 44) found.push(`${Math.round(width)}x${Math.round(height)} to tap: ${el.textContent!.trim().slice(0, 40)}`);
     }
     return found;
-  });
+  }, part);
 }
 
 for (const slug of ['', 'walkthrough', 'native', 'release', 'privacy', 'support', '404']) {
@@ -55,6 +56,19 @@ for (const slug of ['', 'walkthrough', 'native', 'release', 'privacy', 'support'
     }
   });
 }
+
+test('the app in the hero can be read and tapped on all its tabs', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const width of [360, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('./');
+    await page.getByRole('button', { name: 'Halte deinen ersten Moment fest' }).click();
+    for (const tab of ['Festhalten', 'Journal', 'Berichte', 'Kompetenzen']) {
+      await page.locator('.live-app').getByRole('button', { name: tab, exact: true }).click();
+      expect(await problems(page, 'hero app'), `${tab} at ${width}px`).toEqual([]);
+    }
+  }
+});
 
 test('the dots of "Überall." never touch the p of "passiert."', async ({ page }) => {
   for (const width of [320, 360, 390, 768, 1024, 1440, 1920]) {
@@ -93,6 +107,6 @@ test('the first screen says what Lernspur is and offers the demo', async ({ page
   await page.goto('./');
   await expect(page.locator('.hero-description')).toContainText('Lernjournal fürs iPhone');
   await expect(page.locator('.hero')).toContainText('noch nicht im App Store');
-  await page.locator('.hero').getByRole('link', { name: 'Im Browser ausprobieren' }).click();
+  await page.locator('.hero').getByRole('link', { name: 'Ganze Demo öffnen' }).filter({ visible: true }).click();
   await expect(page.locator('#capture-text')).toBeVisible();
 });

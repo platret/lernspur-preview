@@ -14,3 +14,21 @@ test('no page scrolls sideways when the text is set larger', async ({ page }) =>
     }
   }
 });
+
+test('the long word on the paper note stays whole when the text is set larger', async ({ page }) => {
+  await page.goto('./');
+  for (const size of [16, 18, 20, 24]) {
+    await page.evaluate(size => { document.documentElement.style.fontSize = `${size}px`; }, size);
+    for (const width of [320, 344, 360, 390]) {
+      await page.setViewportSize({ width, height: 740 });
+      const lines = await page.locator('.learning-paper p').evaluate(note => {
+        const text = note.firstChild as Text;
+        const word = document.createRange();
+        word.setStart(text, text.data.indexOf('Lösungsweg'));
+        word.setEnd(text, word.startOffset + 'Lösungsweg'.length);
+        return word.getClientRects().length;
+      });
+      expect(lines, `lines of the word at ${width}px with ${size}px text`).toBe(1);
+    }
+  }
+});

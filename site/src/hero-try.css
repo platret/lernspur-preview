@@ -14,6 +14,8 @@
 .hero .try-all-below{display:none}
 /* The side of the turning phone that faces away, see src/main.ts. */
 .hides-back .phone-back,.hides-front .phone-front{display:none}
+/* While the script loads, the button already has its place, so nothing moves when it appears. */
+@media(scripting:enabled){html:not(.js) .hero .try-start{display:inline-flex;visibility:hidden}}
 html.js .phone-scene:not([role=group]){cursor:pointer}
 
 .try-guide{width:100%;max-width:400px}
@@ -58,7 +60,7 @@ html.js .phone-scene:not([role=group]){cursor:pointer}
 @media(max-width:760px){
   .hero:not(.is-live) .hero-pin{padding-bottom:12px}
   /* The button starts the demo right here; its own page is in the menu and in the next section. */
-  html.js .hero:not(.is-live) .try-all{display:none}
+  @media(scripting:enabled){.hero:not(.is-live) .try-all{display:none}}
   .try{gap:4px}
   .hero-copy{width:100%}
   .hero .hero-stage{max-height:none}

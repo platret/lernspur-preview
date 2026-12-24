@@ -28,6 +28,16 @@ test('promo chapters remain reachable and page fits the screen', async ({ page }
   expect(errors).toEqual([]);
 });
 
+test('the turning phone never shows the side that faces away', async ({ page }) => {
+  await graphicsChip(page, true);
+  await page.goto('./');
+  await expect(page.locator('.phone-front')).toBeVisible();
+  await expect(page.locator('.phone-back')).toBeHidden();
+  await page.evaluate(() => { const hero = document.querySelector<HTMLElement>('.hero')!; window.scrollTo({ top: (hero.offsetHeight - innerHeight) * .57, behavior: 'instant' }); });
+  await expect(page.locator('.phone-back')).toBeVisible();
+  await expect(page.locator('.phone-front')).toBeHidden();
+});
+
 test('reduced motion keeps phone still and all chapters usable', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await graphicsChip(page, true);

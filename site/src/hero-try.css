@@ -10,6 +10,8 @@
 .hero a.scroll-hint{min-height:44px;bottom:8px;font-size:13px;letter-spacing:0;color:#55645a}
 .hero .scroll-line{width:56px;background:#aab59c}
 .hero .try-all-below{display:none}
+/* The side of the turning phone that faces away, see src/main.ts. */
+.hides-back .phone-back,.hides-front .phone-front{display:none}
 html.js .phone-scene:not([role=group]){cursor:pointer}
 
 .try-guide{width:100%;max-width:400px}

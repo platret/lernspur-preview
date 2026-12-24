@@ -28,6 +28,10 @@ function update() {
     const heroProgress = clamp(-hero.getBoundingClientRect().top / Math.max(1, hero.offsetHeight - window.innerHeight));
     const turn = reducedMotion.matches ? -16 : -24 + heroProgress * 360;
     turningPhone.style.transform = reducedMotion.matches ? `rotateX(3deg) rotateY(${turn}deg) rotateZ(5deg)` : `translateY(${-heroProgress * 18}px) rotateX(${8 - heroProgress * 14}deg) rotateY(${turn}deg) rotateZ(${8 - heroProgress * 16}deg)`;
+    // Pictures taken with WebKit show the side that faces away on top of the other one, so that side is left out.
+    const facing = Math.cos(turn * Math.PI / 180);
+    turningPhone.classList.toggle('hides-back', facing > .5);
+    turningPhone.classList.toggle('hides-front', facing < -.5);
   }
   const progress = nativeRail() ? clamp(viewport.scrollLeft / Math.max(1, travel)) : clamp(-story.getBoundingClientRect().top / Math.max(1, story.offsetHeight - window.innerHeight));
   track.style.transform = nativeRail() ? '' : `translate3d(${-progress * travel}px,0,0)`;

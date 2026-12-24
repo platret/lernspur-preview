@@ -58,6 +58,7 @@ function turnToFront() {
   // Close to the front the back is out of sight anyway, and its edges do not fit the new size.
   hero.classList.toggle('is-front', Math.cos(tilt.y * Math.PI / 180) > .5);
   model.style.transform = '';
+  model.classList.remove('hides-front', 'hides-back');
   if (scrollY > 0) scrollTo({ top: Math.min(scrollY, hero.offsetTop), behavior: 'instant' });
   if (reducedMotion.matches) { hero.classList.add('is-settled'); return; }
   const after = scene.getBoundingClientRect();

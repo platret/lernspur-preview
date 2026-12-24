@@ -120,6 +120,8 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('.phone-front img')).toBeVisible();
     await expect(page.locator('.story-card')).toHaveCount(4);
     await expect(page.getByRole('button', { name: 'Nächste Funktion' })).toBeHidden();
+    await expect(page.locator('.try-start')).toBeHidden();
+    await expect(page.locator('.hero-copy').getByRole('link', { name: 'Ganze Demo öffnen' })).toBeVisible();
     await expect(page.locator('main')).toContainText('Bleiben meine Einträge wirklich lokal?');
     await page.goto('./walkthrough');
     await expect(page.locator('.needs-script')).toContainText('JavaScript');

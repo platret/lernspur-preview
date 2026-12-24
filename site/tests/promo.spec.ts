@@ -10,7 +10,7 @@ test('promo chapters remain reachable and page fits the screen', async ({ page }
   const initial = await page.locator('.phone-model').evaluate(el => getComputedStyle(el).transform);
   await page.evaluate(() => window.scrollBy(0, 300));
   await expect.poll(() => page.locator('.phone-model').evaluate(el => getComputedStyle(el).transform)).not.toBe(initial);
-  await page.getByRole('link', { name: 'Entdecke Lernspur', exact: true }).click();
+  await page.locator('#entdecken').evaluate(section => section.scrollIntoView());
   for (const count of ['02 / 04', '03 / 04', '04 / 04']) {
     await page.getByRole('button', { name: 'Nächste Funktion' }).click();
     await expect(page.locator('.story-count')).toHaveText(count);
@@ -33,7 +33,7 @@ test('reduced motion keeps phone still and all chapters usable', async ({ page }
   await graphicsChip(page, true);
   await page.goto('./');
   const initial = await page.locator('.phone-model').evaluate(el => getComputedStyle(el).transform);
-  await page.getByRole('link', { name: 'Entdecke Lernspur', exact: true }).click();
+  await page.locator('#entdecken').evaluate(section => section.scrollIntoView());
   await page.getByRole('button', { name: 'Nächste Funktion' }).click();
   await expect(page.locator('.story-count')).toHaveText('02 / 04');
   expect(await page.locator('.phone-model').evaluate(el => getComputedStyle(el).transform)).toBe(initial);

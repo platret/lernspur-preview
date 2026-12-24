@@ -1,0 +1,71 @@
+/* The demo inside the phone on the home page, added after demo.css in the same shadow root. The phone's frame comes from the page. */
+*{box-sizing:border-box}
+:host{font-family:'Avenir Next','Trebuchet MS',sans-serif;text-align:left}
+.root{height:100%}
+.phone.in-hero{width:100%;height:100%;min-height:0;border:0;border-radius:0;box-shadow:none}
+.in-hero .statusbar{display:flex;height:44px;padding:14px 26px 0;font-size:13px}
+.in-hero .island{top:10px;width:92px;height:25px}
+.in-hero .status-icons svg{width:15px;height:15px}
+.in-hero .phone-content{padding:14px 20px 14px}
+.in-hero .app-brand{margin-bottom:20px}
+.in-hero .app-brand .brand{font-size:21px;gap:9px}
+.in-hero .app-brand .brand img{width:32px;height:32px}
+.in-hero :is(.page-eyebrow,.note-label,.local,.day-label,.capture-meta,.unassigned,.chip,.project,.competency-card>small,.optional small,.save-area>small,.report-card small,.check-row small,.saved-caption){font-size:11px}
+.in-hero .capture-card .project{font-size:11px}
+.in-hero .page-eyebrow,.in-hero .note-label{letter-spacing:.9px}
+.in-hero .page-title{font-size:28px;margin-bottom:8px}
+.in-hero .page-subtitle{font-size:13px;line-height:1.5;margin-bottom:18px}
+.in-hero .note-label{padding:14px 16px 0}
+.in-hero .note-card textarea{font-size:16px;line-height:1.5;height:118px;padding:10px 16px 8px}
+.in-hero .note-card:focus-within{border-color:#839e70}
+.in-hero .note-actions{margin:0 16px;padding:0;gap:22px}
+.in-hero :is(.note-actions button,.upload-label){font-size:13px;min-height:44px}
+.in-hero .optional{padding:14px 2px;min-height:44px}
+.in-hero .optional b{font-size:13px}
+.in-hero .nudge{font-size:14px;padding-top:12px}
+.in-hero .save-area{padding:8px 20px 10px}
+.in-hero .save-area>small{margin-top:6px}
+.in-hero .primary{font-size:14px;min-height:50px}
+.in-hero .tabbar{padding:4px 7px 16px;min-height:0}
+.in-hero .tabbar:after{display:block;bottom:6px}
+.in-hero .tab{font-size:11px;min-height:46px;justify-content:center;gap:4px}
+.in-hero .tab svg{width:20px;height:20px}
+.in-hero .list-toolbar{margin:10px 0 4px}
+.in-hero :is(.list-toolbar,.list-toolbar button){font-size:13px;min-height:44px}
+.in-hero .day-label{margin:14px 0 9px;letter-spacing:.4px}
+.in-hero .capture-card{padding:14px 15px;margin-bottom:10px}
+.in-hero .capture-card p{font-size:14px;line-height:1.5;margin:8px 0 10px}
+.in-hero :is(.empty,.source-note,.check-row,.coverage-summary,.report-card p,.notice,.iperka-section p,.recording){font-size:13px}
+.in-hero .notice{line-height:1.5}
+.in-hero .competency-card b{font-size:13px;line-height:1.35}
+.in-hero .competency-card{min-height:138px}
+.in-hero .competency-card .count small{font-size:11px}
+.in-hero .form-label,.in-hero .sheet .section-label{font-size:12px}
+.in-hero :is(.text-input,.select-input){font-size:16px;min-height:44px}
+.in-hero .date-row input{font-size:13px}
+.in-hero .iperka-title{font-size:15px}
+.in-hero .iperka-title span{font-size:11px}
+.in-hero :is(.secondary,.back-button,.danger-button,.remove,.source-note button,.inline-project button,.sheet header button){font-size:13px;min-height:44px}
+.in-hero .sheet{padding:18px 20px 24px}
+.in-hero .sheet header{margin-bottom:8px}
+.in-hero .sheet textarea{min-height:130px}
+.in-hero .toast{font-size:13px;bottom:80px}
+/* The app's own quiet grey is too light at these sizes. */
+.in-hero{--muted:#5b6455}
+.in-hero .nudge{color:#5f6b52}
+.in-hero .tab{color:#626b5c}
+.in-hero .tab.active{color:var(--green)}
+.in-hero textarea::placeholder{color:#6f776a}
+button:focus-visible,a:focus-visible,.upload-label:focus-within{outline:3px solid #b95331;outline-offset:2px;border-radius:12px}
+.sheet:focus{outline:none}
+/* The file field was not reachable with the keyboard. */
+.upload-label{position:relative}
+.upload-label input{display:block;position:absolute;inset:0;opacity:0;font-size:0}
+.phone.in-hero :is(button,.capture-card,.primary){-webkit-tap-highlight-color:transparent}
+@media(max-width:380px),(max-height:780px){
+  .in-hero .phone-content{padding-top:10px}
+  .in-hero .app-brand{margin-bottom:14px}
+  .in-hero .page-title{font-size:26px;margin-bottom:5px}
+  .in-hero .page-subtitle{font-size:12px;margin-bottom:12px}
+  .in-hero .note-card textarea{height:104px}
+}

@@ -1,0 +1,70 @@
+import { test, expect, type Page } from '@playwright/test';
+import { graphicsChip } from './graphics';
+
+const begin = (page: Page) => page.getByRole('button', { name: 'Halte deinen ersten Moment fest' }).click();
+const save = (page: Page) => page.locator('.phone-scene').getByRole('button', { name: 'Moment festhalten' });
+
+for (const chip of [true, false]) {
+  test(`a note written in the hero lands in the journal ${chip ? 'of the 3D phone' : 'of the still phone'} and is not stored`, async ({ page }) => {
+    const problems: string[] = [];
+    page.on('pageerror', error => problems.push(error.message));
+    page.on('console', message => { if (message.type() === 'error') problems.push(message.text()); });
+    await graphicsChip(page, chip);
+    await page.goto('./');
+    await begin(page);
+    await expect(page.locator('.try-privacy')).toHaveText('Demo: Nichts wird gespeichert oder gesendet.');
+    await expect(save(page)).toBeDisabled();
+    await page.getByLabel('DEINE NOTIZ').fill('Heute einen <b>Fehler</b> selbst gefunden.');
+    await expect(page.getByRole('button', { name: 'Im Betrieb' })).toBeDisabled();
+    await save(page).click();
+    await expect(page.locator('.try-status')).toContainText('Dein Moment ist im Journal.');
+    await expect(page.locator('.capture-card').first()).toContainText('Heute einen <b>Fehler</b> selbst gefunden.');
+    await expect(page.locator('.capture-card')).toHaveCount(4);
+    expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(problems).toEqual([]);
+  });
+}
+
+test('an example fills the note, and one can start over', async ({ page }) => {
+  await page.goto('./');
+  await begin(page);
+  await page.getByRole('button', { name: 'Im ÜK' }).click();
+  await expect(page.getByLabel('DEINE NOTIZ')).toHaveValue(/Netzwerkkabel/);
+  await save(page).click();
+  await expect(page.locator('.capture-card').first()).toContainText('Netzwerkkabel');
+  await page.getByRole('button', { name: 'Noch einen Moment festhalten' }).click();
+  await expect(page.getByLabel('DEINE NOTIZ')).toHaveValue('');
+  await expect(page.locator('.try-status')).toContainText('Was hast du heute gemacht?');
+});
+
+test('the hero works with the keyboard alone and with reduced motion', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name.startsWith('iphone'), 'No Tab key on a phone');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Halte deinen ersten Moment fest' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByLabel('DEINE NOTIZ')).toBeFocused();
+  await expect(page.locator('.hero')).toHaveClass(/is-settled/);
+  await page.keyboard.type('Mit der Tastatur geschrieben.');
+  for (let i = 0; i < 8 && !await save(page).evaluate(button => button.matches(':focus')); i++) await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  const note = page.locator('.capture-card').filter({ hasText: 'Mit der Tastatur geschrieben.' });
+  await expect(note).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(note).toBeFocused();
+});
+
+test('the app is loaded only when someone wants to write', async ({ page }) => {
+  const scripts: string[] = [];
+  page.on('request', request => { if (/\/(hero-app|demo)-/.test(request.url())) scripts.push(request.url()); });
+  await page.goto('./');
+  await page.waitForLoadState('networkidle');
+  expect(scripts).toEqual([]);
+  await begin(page);
+  await expect(page.getByLabel('DEINE NOTIZ')).toBeVisible();
+  expect(scripts.length).toBeGreaterThan(0);
+});

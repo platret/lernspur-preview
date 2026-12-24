@@ -1,4 +1,5 @@
 import { buildPhone } from './phone';
+import './hero-try';
 
 // The page itself is in index.html. This file only adds the behaviour.
 document.documentElement.classList.add('js');
@@ -23,9 +24,10 @@ const nativeRail = () => mobile.matches || reducedMotion.matches;
 
 function update() {
   queued = false;
-  if (turningPhone) {
+  if (turningPhone && !hero.classList.contains('is-live')) {
     const heroProgress = clamp(-hero.getBoundingClientRect().top / Math.max(1, hero.offsetHeight - window.innerHeight));
-    turningPhone.style.transform = reducedMotion.matches ? 'rotateX(3deg) rotateY(-16deg) rotateZ(5deg)' : `translateY(${-heroProgress * 18}px) rotateX(${8 - heroProgress * 14}deg) rotateY(${-24 + heroProgress * 360}deg) rotateZ(${8 - heroProgress * 16}deg)`;
+    const turn = reducedMotion.matches ? -16 : -24 + heroProgress * 360;
+    turningPhone.style.transform = reducedMotion.matches ? `rotateX(3deg) rotateY(${turn}deg) rotateZ(5deg)` : `translateY(${-heroProgress * 18}px) rotateX(${8 - heroProgress * 14}deg) rotateY(${turn}deg) rotateZ(${8 - heroProgress * 16}deg)`;
   }
   const progress = nativeRail() ? clamp(viewport.scrollLeft / Math.max(1, travel)) : clamp(-story.getBoundingClientRect().top / Math.max(1, story.offsetHeight - window.innerHeight));
   track.style.transform = nativeRail() ? '' : `translate3d(${-progress * travel}px,0,0)`;

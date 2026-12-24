@@ -94,6 +94,7 @@ function footer(page: Page): string {
     </footer>`;
 }
 
+const pictures = 'assets/pictures/';
 const fileOf = (path: string) => path.replace(/^\//, '') || 'index.html';
 
 function securityHeaders(): string {
@@ -154,17 +155,19 @@ export function shell(): Plugin[] {
       /*
        * _headers is read by Cloudflare. Each hashed file gets its own rule instead of /assets/*,
        * because that pattern would also tell browsers to keep "not found" for a year.
+       * The copies of the app pictures are too many for that: Cloudflare reads at most 100 rules.
+       * They share one rule and are kept for a week.
        */
       name: 'lernspur-host-files',
       apply: 'build',
       generateBundle: {
         order: 'post',
         handler(_, bundle) {
-          const hashed = Object.keys(bundle).filter(file => file.startsWith('assets/')).sort();
+          const hashed = Object.keys(bundle).filter(file => file.startsWith('assets/') && !file.startsWith(pictures)).sort();
           this.emitFile({
             type: 'asset',
             fileName: '_headers',
-            source: securityHeaders() + hashed.map(file => `/${file}\n  Cache-Control: public, max-age=31536000, immutable\n`).join(''),
+            source: securityHeaders() + hashed.map(file => `/${file}\n  Cache-Control: public, max-age=31536000, immutable\n`).join('') + `/${pictures}*\n  Cache-Control: public, max-age=604800\n`,
           });
           const urls = Object.values(pages).filter(page => !missing(page)).map(page => `  <url><loc>${address(page)}</loc></url>`);
           this.emitFile({

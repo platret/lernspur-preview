@@ -1,0 +1,174 @@
+{
+  "screens/welcome.png": {
+    "name": "screens-welcome",
+    "width": 1206,
+    "height": 2622,
+    "widths": [
+      320,
+      480,
+      720,
+      960
+    ],
+    "original": "5c027516e42457c0"
+  },
+  "screens/capture.png": {
+    "name": "screens-capture",
+    "width": 930,
+    "height": 2022,
+    "widths": [
+      320,
+      480,
+      720,
+      930
+    ],
+    "original": "a9f552a582e4f17c"
+  },
+  "screens/modules.png": {
+    "name": "screens-modules",
+    "width": 1206,
+    "height": 2622,
+    "widths": [
+      320,
+      480,
+      720,
+      960
+    ],
+    "original": "7913fc26e8fee388"
+  },
+  "screens/goals.png": {
+    "name": "screens-goals",
+    "width": 930,
+    "height": 2022,
+    "widths": [
+      320,
+      480,
+      720,
+      930
+    ],
+    "original": "b20fee6a4d3cc585"
+  },
+  "screens/cards.png": {
+    "name": "screens-cards",
+    "width": 930,
+    "height": 2022,
+    "widths": [
+      320,
+      480,
+      720,
+      930
+    ],
+    "original": "3f8e22829ffabd9f"
+  },
+  "screens/widget.png": {
+    "name": "screens-widget",
+    "width": 1206,
+    "height": 2622,
+    "widths": [
+      320,
+      480,
+      720,
+      960
+    ],
+    "original": "eaa3795ff82de491"
+  },
+  "screens/report.png": {
+    "name": "screens-report",
+    "width": 930,
+    "height": 2022,
+    "widths": [
+      320,
+      480,
+      720,
+      930
+    ],
+    "original": "43635663a6d2bb11"
+  },
+  "store/screenshots/01-capture.png": {
+    "name": "store-screenshots-01-capture",
+    "width": 1320,
+    "height": 2868,
+    "widths": [
+      320,
+      480,
+      720
+    ],
+    "original": "7e1a7a99ef973375"
+  },
+  "store/screenshots/02-journal.png": {
+    "name": "store-screenshots-02-journal",
+    "width": 1320,
+    "height": 2868,
+    "widths": [
+      320,
+      480,
+      720
+    ],
+    "original": "26ad863414937e93"
+  },
+  "store/screenshots/03-goals.png": {
+    "name": "store-screenshots-03-goals",
+    "width": 1320,
+    "height": 2868,
+    "widths": [
+      320,
+      480,
+      720
+    ],
+    "original": "27be1aa6dd913836"
+  },
+  "store/screenshots/04-cards.png": {
+    "name": "store-screenshots-04-cards",
+    "width": 1320,
+    "height": 2868,
+    "widths": [
+      320,
+      480,
+      720
+    ],
+    "original": "76f9445349d1c445"
+  },
+  "store/screenshots/05-weekly.png": {
+    "name": "store-screenshots-05-weekly",
+    "width": 1320,
+    "height": 2868,
+    "widths": [
+      320,
+      480,
+      720
+    ],
+    "original": "fdb87b0c9409a244"
+  },
+  "store/screenshots/06-report.png": {
+    "name": "store-screenshots-06-report",
+    "width": 1320,
+    "height": 2868,
+    "widths": [
+      320,
+      480,
+      720
+    ],
+    "original": "bc4178fd45282132"
+  },
+  "store/banner.png": {
+    "name": "store-banner",
+    "width": 2400,
+    "height": 1260,
+    "widths": [
+      720,
+      1080,
+      1600,
+      2400
+    ],
+    "original": "c3b0c3d0de20fdc0"
+  },
+  "app-icon.png": {
+    "name": "app-icon",
+    "width": 1024,
+    "height": 1024,
+    "widths": [
+      160,
+      320
+    ],
+    "original": "8b292e51cb91c536"
+  }
+}

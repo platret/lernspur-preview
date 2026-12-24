@@ -86,7 +86,7 @@ test('only files with a hashed name are cached for long', async ({ request }) =>
   const response = await request.get('./_headers');
   test.skip(!response.ok(), 'Cloudflare reads this file and does not serve it');
   const headers = await response.text();
-  const cached = [...headers.matchAll(/^\/(assets\/\S+)$/gm)].map(match => match[1]);
+  const cached = [...headers.matchAll(/^\/(assets\/[^\s*]+)$/gm)].map(match => match[1]);
   expect(cached.length).toBeGreaterThan(3);
   for (const file of cached) expect((await request.get(`./${file}`)).status(), file).toBe(200);
   expect(headers).not.toContain('/assets/*');

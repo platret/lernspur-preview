@@ -62,13 +62,18 @@ site/
 ├── 404.html              Seite für falsche Adressen
 ├── build/
 │   ├── pages.ts          Titel, Beschreibung und Adresse jeder Seite
+│   ├── pictures.ts       Bietet dem Browser die kleinen Kopien der App-Bilder an
 │   └── shell.ts          Gemeinsamer Kopf, Menü und Fuss, dazu _headers und sitemap.xml
+├── scripts/
+│   └── images.mjs        Macht die kleinen Kopien der App-Bilder
 ├── src/
 │   ├── shell.css         Farben, Grundregeln, Menü und Fuss für alle Seiten
 │   ├── style.css         Startseite und Phone-Modell
 │   ├── pages.css         App-Einblicke, Version 1.0, Datenschutz, Hilfe, 404
 │   ├── main.ts           Scroll-Interaktionen der Startseite
 │   ├── phone.ts          Ergänzt das stehende Phone um Rückseite, Kanten und Drehung
+│   ├── pictures.css      App-Bilder und die Reihe der Store-Motive
+│   ├── pictures/         Kleine Kopien in AVIF und WebP, erzeugt
 │   ├── demo.ts           Lokale interaktive Basis-Demo
 │   └── demo.css          Gestaltung der Basis-Demo
 ├── public/
@@ -79,6 +84,12 @@ site/
 ```
 
 Eine Seite holt sich die gemeinsamen Teile mit Kommentaren wie `<!--@head-->`, `<!--@header-->` und `<!--@footer-->`; sie werden beim Bauen eingesetzt. Alle Seiten sind ohne JavaScript lesbar. Das 3D-Phone kommt nur dazu, wenn der Browser mit Grafikchip zeichnet; sonst bleibt es ein stehendes Bild. Interne Links stehen ohne `.html`, weil beide Hosts diese Adressen direkt beantworten. Die Adressen mit `.html` bleiben gültig.
+
+### Bilder
+
+Die PNG-Dateien in `public/` sind die Originale. `npm run images` macht daraus AVIF- und WebP-Kopien in den Breiten, die die Seiten wirklich zeichnen, und legt sie in `src/pictures/` ab. Eine Seite nennt nur das Original und die gezeichnete Breite, zum Beispiel `<img src="/screens/capture.png" sizes="(max-width: 760px) 160px, 266px" alt="…" />`; Kopien, Masse und das PNG als Rückfall setzt der Build ein. Nach jeder Änderung an einem Original `npm run images` ausführen und das Ergebnis mit einchecken, sonst bricht der Build ab. Ein neues Bild kommt zuerst in die Liste in `scripts/images.mjs`.
+
+Vier App-Aufnahmen in `public/screens/` (`capture`, `goals`, `cards`, `report`) schneidet das Skript aus den Store-Motiven aus.
 
 ### Prüfen
 

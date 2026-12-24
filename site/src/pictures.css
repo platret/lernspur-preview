@@ -1,0 +1,3 @@
+/* The app pictures. build/pictures.ts puts every one into a <picture> with small AVIF and WebP copies. */
+picture{display:contents}
+.phone-screen img{width:100%;height:100%;object-fit:cover}

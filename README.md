@@ -49,7 +49,7 @@ npm ci
 npm run dev
 ```
 
-Öffne `http://localhost:5187`. Die Website verwendet TypeScript, CSS und Vite ohne UI-Framework, externe Fonts, Tracker oder 3D-Bibliothek. Das Phone-Modell besteht aus CSS-Flächen mit Perspektive und Tiefe. Seine Drehung folgt dem Scrollfortschritt. Die burgunderrote Konzept-Rückseite hat ein separates Glaspanel mit Lernspur-Monogramm. Kameraplateau, Linsen und Gehäuse besitzen geschlossene Seitenflächen, damit sie auch bei 90° und 270° nicht durchsichtig werden. Die Seiten werden in `src/phone-geometry.ts` erzeugt. «Get the app» bleibt bis zur Veröffentlichung deaktiviert; der Hinweis «bald verfügbar» steht ausserhalb des unveränderten offiziellen App-Store-Badges.
+Öffne `http://localhost:5187`. Die Website verwendet TypeScript, CSS und Vite ohne UI-Framework, externe Fonts, Tracker oder 3D-Bibliothek. Das Phone-Modell besteht aus CSS-Flächen mit Perspektive und Tiefe. Seine Drehung folgt dem Scrollfortschritt. Die burgunderrote Konzept-Rückseite hat ein separates Glaspanel mit Lernspur-Monogramm. Kameraplateau, Linsen und Gehäuse besitzen geschlossene Seitenflächen, damit sie auch bei 90° und 270° nicht durchsichtig werden. Die Seiten werden in `src/phone-geometry.ts` erzeugt. Das unveränderte offizielle App-Store-Badge ist bis zur Veröffentlichung ein Bild ohne Link; daneben steht «Noch nicht im App Store».
 
 ```text
 site/
@@ -72,6 +72,7 @@ site/
 │   ├── pages.css         App-Einblicke, Version 1.0, Datenschutz, Hilfe, 404
 │   ├── main.ts           Scroll-Interaktionen der Startseite
 │   ├── phone.ts          Ergänzt das stehende Phone um Rückseite, Kanten und Drehung
+│   ├── reading.css       Lesegrössen, Kontrast und Tippflächen der Startseite, nach style.css
 │   ├── pictures.css      App-Bilder und die Reihe der Store-Motive
 │   ├── pictures/         Kleine Kopien in AVIF und WebP, erzeugt
 │   ├── hero-try.ts/.css  «Halte deinen ersten Moment fest»: dreht das Phone nach vorn und startet die Demo darin
@@ -79,6 +80,7 @@ site/
 │   ├── path.css          Der Weg von der Notiz zum Lernbericht auf der Startseite
 │   ├── demo.ts           Interaktive Basis-Demo, auf eigener Seite und im Phone der Startseite
 │   ├── demo.css          Gestaltung der Basis-Demo
+│   ├── reading-demo.css  Dasselbe für die Demo, auf ihrer Seite und im Phone der Startseite
 │   ├── walkthrough.ts    Startet die Demo auf ihrer eigenen Seite, speichert im Browser
 │   └── print-report.css  Druckansicht eines fertigen Lernberichts
 ├── public/

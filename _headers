@@ -6,23 +6,23 @@
   Permissions-Policy: camera=(self), microphone=(self), geolocation=(), payment=()
 /assets/demo-1a7FtZJG.css
   Cache-Control: public, max-age=31536000, immutable
-/assets/demo-DVhv0_k_.js
+/assets/demo-CxOEXIdc.js
   Cache-Control: public, max-age=31536000, immutable
-/assets/hero-app-C6aFf9Bt.js
+/assets/hero-app-gfL0Cr7U.js
   Cache-Control: public, max-age=31536000, immutable
-/assets/index-BmODaoCy.css
+/assets/index-C730PDRz.js
   Cache-Control: public, max-age=31536000, immutable
-/assets/index-CGUs6yvU.js
+/assets/index-Coo48ibD.css
   Cache-Control: public, max-age=31536000, immutable
 /assets/pages-DSfFWuu3.css
   Cache-Control: public, max-age=31536000, immutable
 /assets/pictures-Jj6Hrmwo.css
   Cache-Control: public, max-age=31536000, immutable
-/assets/shell-D90WmbXe.css
+/assets/shell-qP6gRIZM.css
   Cache-Control: public, max-age=31536000, immutable
-/assets/walkthrough-DXjf-Hc1.css
+/assets/walkthrough-DO1dAbg1.css
   Cache-Control: public, max-age=31536000, immutable
-/assets/walkthrough-E9ED6WpL.js
+/assets/walkthrough-DONlfxzk.js
   Cache-Control: public, max-age=31536000, immutable
 /assets/pictures/*
   Cache-Control: public, max-age=604800

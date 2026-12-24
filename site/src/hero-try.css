@@ -69,3 +69,4 @@ html.js .phone-scene:not([role=group]){cursor:pointer}
   .try-privacy{font-size:12px}
 }
 @media(forced-colors:active){.is-live .phone-front{border:2px solid}}
+.faq details>a+a{margin-left:26px}

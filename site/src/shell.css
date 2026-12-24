@@ -24,6 +24,9 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
 .shell-nav a:active,.shell-footer nav a:active{color:var(--orange-text)}
 .shell-nav a[aria-current]{color:#243d32;font-weight:600;text-decoration:underline;text-decoration-color:var(--orange);text-decoration-thickness:2px;text-underline-offset:9px}
 .shell-nav a:focus-visible,.shell-footer a:focus-visible{outline-offset:0;border-radius:8px}
+/* The demo is the one thing a visitor can do today, so it is the entry that stands out. */
+.shell-nav .shell-out{background:#dfe7d0;color:#243d32;font-weight:600;padding:0 17px;margin-right:6px;border-radius:22px}
+@media(hover:hover){.shell-nav .shell-out:hover{background:#d2ddbf}}
 .shell-status{display:flex;align-items:center;gap:9px;padding-left:24px;border-left:1px solid var(--shell-line,#d0d6c5);font-size:var(--text-label);white-space:nowrap;min-height:26px}
 .shell-status::before{content:'';flex:none;width:6px;height:6px;border-radius:50%;background:#b95331}
 .shell-menu,.shell-nav .shell-only-phone{display:none}
@@ -67,6 +70,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
   .shell-nav:popover-open{position:fixed;inset:60px 5% auto auto;width:min(280px,90%);max-height:calc(100dvh - 76px);overflow-y:auto;margin:0;padding:8px;flex-direction:column;flex-wrap:nowrap;gap:0;background:#fcfbf5;border:1px solid #d2d7c5;border-radius:18px;box-shadow:0 14px 34px #1f382221;font-size:17px}
   .shell-nav:popover-open a{flex:none;min-height:48px;padding:0 14px;border-radius:11px}
   .shell-nav:popover-open a:active{background:#e9eddf}
+  .shell-nav:popover-open .shell-out{margin:0 0 4px}
 }}
 @media(max-width:760px) and (prefers-reduced-motion:no-preference){
   .shell-nav:popover-open{transform-origin:100% 0;transition:opacity .14s ease-out,transform .18s cubic-bezier(.2,.9,.3,1)}

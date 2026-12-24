@@ -39,6 +39,11 @@ export const pages: Record<string, Page> = {
     title: 'Hilfe & Kontakt · Lernspur',
     description: 'Antworten zu Einstieg, Modulen, Backup, Plus und Apple-Anmeldung in Lernspur. Und wo du Fragen, Fehler und Wünsche meldest.',
   },
+  '404.html': {
+    slug: '404',
+    title: 'Seite nicht gefunden · Lernspur',
+    description: 'Diese Adresse gibt es bei Lernspur nicht.',
+  },
 };
 
 export const shareImage = {

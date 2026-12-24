@@ -113,5 +113,36 @@ export function shell(): Plugin[] {
         },
       },
     },
+    {
+      /* A wrong address can have any depth, where ./assets/ would not be found: the 404 page carries its styles itself. */
+      name: 'lernspur-404',
+      apply: 'build',
+      transformIndexHtml: {
+        order: 'post',
+        handler(html, context) {
+          if (fileOf(context.path) !== '404.html' || !context.bundle) return html;
+          return html.replace(/<link rel="stylesheet"[^>]*href="\.\/([^"]+)"[^>]*>/g, (_, file: string) => {
+            const asset = context.bundle![file];
+            if (asset?.type !== 'asset') throw new Error(`404.html: ${file} is not in the build`);
+            return `<style>${String(asset.source).trim()}</style>`;
+          });
+        },
+      },
+    },
+    {
+      name: 'lernspur-host-files',
+      apply: 'build',
+      generateBundle: {
+        order: 'post',
+        handler() {
+          const urls = Object.values(pages).filter(page => !missing(page)).map(page => `  <url><loc>${address(page)}</loc></url>`);
+          this.emitFile({
+            type: 'asset',
+            fileName: 'sitemap.xml',
+            source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`,
+          });
+        },
+      },
+    },
   ];
 }

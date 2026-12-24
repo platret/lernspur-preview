@@ -77,6 +77,28 @@ test('reduced motion keeps phone still and all chapters usable', async ({ page }
   expect(await page.locator('.phone-model').evaluate(el => getComputedStyle(el).transform)).toBe(initial);
 });
 
+test('on a phone held sideways every chapter can be read to its last line', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto('./');
+  for (const count of ['01 / 04', '02 / 04', '03 / 04', '04 / 04']) {
+    await expect(page.locator('.story-count')).toHaveText(count);
+    const last = page.locator('.story-foot').nth(Number(count.slice(0, 2)) - 1);
+    await last.evaluate(el => el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' }));
+    await expect(last).toBeInViewport({ ratio: 1 });
+    if (count !== '04 / 04') await tap(page.getByRole('button', { name: 'Nächste Funktion' }));
+  }
+});
+
+test('on a low window the first screen does not cut off the phone', async ({ page }) => {
+  await graphicsChip(page, true);
+  for (const [width, height] of [[1051, 700], [1280, 720], [1366, 657], [1536, 730], [1600, 789], [1920, 850]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('./');
+    const room = await page.evaluate(() => document.querySelector('.hero-pin')!.getBoundingClientRect().bottom - document.querySelector('.phone-front')!.getBoundingClientRect().bottom);
+    expect(room, `${width}x${height}`).toBeGreaterThan(0);
+  }
+});
+
 test('without a graphics chip the phone is a still picture of the front', async ({ page }) => {
   await graphicsChip(page, false);
   await page.goto('./');

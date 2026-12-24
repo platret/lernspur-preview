@@ -97,6 +97,7 @@ test('the introduction opens on every screen size and gives the focus back', asy
   await help.focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('dialog')).toContainText('Basis-Demo');
+  await expect(page.getByRole('dialog')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(help).toBeFocused();
 });
@@ -112,4 +113,50 @@ test('all screens fit the viewport and have no runtime errors', async ({ page },
     await page.screenshot({ path: `../evidence/${testInfo.project.name}-${tab}.png`, fullPage: true, animations: 'disabled' });
   }
   expect(errors).toEqual([]);
+});
+
+test('a date can be typed, and the dates in between change nothing for good', async ({ page }) => {
+  // Every key makes a new date. Browsers differ in how they take the keys, so the test sends what they all report: the dates.
+  await page.goto('./walkthrough.html');
+  await page.locator('.tabbar [data-tab="reports"]').click();
+  await page.locator('[data-action="new-report"]').click();
+  await page.locator('#report-competency').selectOption('demo-development');
+  await page.locator('[data-action="create-report"]').click();
+  await expect(page.locator('[data-action="sources"]')).toContainText('1 ausgewählte');
+  const from = page.locator('#report-from');
+  const end = await page.locator('#report-to').inputValue();
+  const start = await from.inputValue();
+  await from.focus();
+  for (const value of ['9998-01-01', '0002-01-01', start]) {
+    await from.evaluate((el: HTMLInputElement, value) => { el.value = value; el.dispatchEvent(new Event('change', { bubbles: true })); }, value);
+    await expect(from).toBeFocused();
+    await expect(from).toHaveValue(value);
+  }
+  await expect(page.locator('#report-to')).toHaveValue(end);
+  await expect(page.locator('[data-action="sources"]')).toContainText('1 ausgewählte');
+});
+
+test('after an action the keyboard goes on in the new screen', async ({ page }) => {
+  await page.goto('./walkthrough.html');
+  await page.locator('#capture-text').fill('Mit der Tastatur geschrieben.');
+  for (const [tab, action] of [['capture', '#save-capture'], ['coverage', '.competency-card >> nth=0'], ['reports', '[data-action="new-report"]']]) {
+    await page.locator(`.tabbar [data-tab="${tab}"]`).click();
+    await page.locator(action).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.phone .page-title')).toBeFocused();
+  }
+});
+
+test('a very long name and two dates stay inside the smallest screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto('./walkthrough.html');
+  const fits = (part: string) => page.locator(part).evaluate(el => el.scrollWidth <= el.clientWidth);
+  await page.locator('.optional').click();
+  await page.locator('#new-project').fill('Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft');
+  await page.getByRole('button', { name: 'Hinzufügen', exact: true }).click();
+  await page.locator('.sheet [data-action="close-sheet"]').click();
+  expect(await fits('.phone-content')).toBe(true);
+  await page.locator('.tabbar [data-tab="journal"]').click();
+  await page.locator('[data-action="filter"]').click();
+  expect(await fits('.sheet')).toBe(true);
 });

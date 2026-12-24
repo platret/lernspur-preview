@@ -35,6 +35,18 @@
     ],
     "original": "7913fc26e8fee388"
   },
+  "screens/journal.png": {
+    "name": "screens-journal",
+    "width": 930,
+    "height": 2022,
+    "widths": [
+      320,
+      480,
+      720,
+      930
+    ],
+    "original": "65dc949fe97f4756"
+  },
   "screens/goals.png": {
     "name": "screens-goals",
     "width": 930,
@@ -58,6 +70,18 @@
       930
     ],
     "original": "3f8e22829ffabd9f"
+  },
+  "screens/weekly.png": {
+    "name": "screens-weekly",
+    "width": 930,
+    "height": 2022,
+    "widths": [
+      320,
+      480,
+      720,
+      930
+    ],
+    "original": "1b4acbb8d402150b"
   },
   "screens/widget.png": {
     "name": "screens-widget",

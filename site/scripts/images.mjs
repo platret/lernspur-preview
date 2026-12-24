@@ -15,19 +15,19 @@ const file = path => new URL(path, root).pathname;
 const store = name => `store/screenshots/${name}.png`;
 
 /*
- * Four app screens are cut out of the store pictures, which show the same screens with real example
+ * Six app screens are cut out of the store pictures, which show the same screens with real example
  * content and one time of day. All six store pictures place the phone's screen in the same spot.
  */
 const screen = { left: 195, top: 800, width: 930, height: 2022 };
 const corner = 96;
-const cutOuts = { capture: '01-capture', goals: '03-goals', cards: '04-cards', report: '06-report' };
-/* On this one a button shows through the tab bar and the lower edge turns grey. From here on the page's own colour runs down to the end. */
-const plainFrom = { goals: 1790 };
+const cutOuts = { capture: '01-capture', journal: '02-journal', goals: '03-goals', cards: '04-cards', weekly: '05-weekly', report: '06-report' };
+/* On these two the content behind the tab bar shows through it. From here on the page's own colour runs down to the end. */
+const plainFrom = { goals: 1790, weekly: 1802 };
 
 /* Drawn width in CSS pixels, times the pixel density of the display. */
 const pictures = [
   // Home: 140 to 304. App-Einblicke: up to 350, which is 1050 on a phone with three pixels per point.
-  { widths: [320, 480, 720, 960], sources: ['welcome', 'capture', 'modules', 'goals', 'cards', 'widget', 'report'].map(name => `screens/${name}.png`) },
+  { widths: [320, 480, 720, 960], sources: ['welcome', 'capture', 'modules', 'journal', 'goals', 'cards', 'weekly', 'widget', 'report'].map(name => `screens/${name}.png`) },
   // Version 1.0: 226 on phones, 267 elsewhere.
   { widths: [320, 480, 720], sources: ['01-capture', '02-journal', '03-goals', '04-cards', '05-weekly', '06-report'].map(store) },
   // The banner fills the page up to 1200, the icon is 76 or 100.

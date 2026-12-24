@@ -96,7 +96,7 @@ Eine Seite holt sich die gemeinsamen Teile mit Kommentaren wie `<!--@head-->`, `
 
 Die PNG-Dateien in `public/` sind die Originale. `npm run images` macht daraus AVIF- und WebP-Kopien in den Breiten, die die Seiten wirklich zeichnen, und legt sie in `src/pictures/` ab. Eine Seite nennt nur das Original und die gezeichnete Breite, zum Beispiel `<img src="/screens/capture.png" sizes="(max-width: 760px) 160px, 266px" alt="…" />`; Kopien, Masse und das PNG als Rückfall setzt der Build ein. Nach jeder Änderung an einem Original `npm run images` ausführen und das Ergebnis mit einchecken, sonst bricht der Build ab. Ein neues Bild kommt zuerst in die Liste in `scripts/images.mjs`.
 
-Vier App-Aufnahmen in `public/screens/` (`capture`, `goals`, `cards`, `report`) schneidet das Skript aus den Store-Motiven aus.
+Sechs App-Aufnahmen in `public/screens/` (`capture`, `journal`, `goals`, `cards`, `weekly`, `report`) schneidet das Skript aus den Store-Motiven aus.
 
 ### Prüfen
 

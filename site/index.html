@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="/src/pictures.css" />
     <link rel="stylesheet" href="/src/reading.css" />
     <link rel="stylesheet" href="/src/hero-try.css" />
+    <link rel="stylesheet" href="/src/path.css" />
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
@@ -49,8 +50,18 @@
             <span class="scene-caption">Echte App. Beispielinhalte.</span>
           </div>
           <a class="text-link try-all try-all-below" href="./walkthrough">Ganze Demo öffnen <!--@arrow--></a>
-          <a class="scroll-hint" href="#entdecken">Entdecke Lernspur<span class="scroll-line"></span></a>
+          <a class="scroll-hint" href="#weg">Was daraus wird<span class="scroll-line"></span></a>
         </div>
+      </section>
+      <section class="path" id="weg" aria-labelledby="path-title">
+        <div class="path-heading"><h2 id="path-title">Aus deinen Notizen <br><em>wird ein Lernbericht.</em></h2><p>Ein Beispiel aus der App: vom ersten API-Endpunkt bis zum fertigen Bericht.</p></div>
+        <ol class="path-steps">
+          <li><img src="/screens/path/note.webp" width="720" height="949" loading="lazy" alt="Eine Notiz in Lernspur: «Heute habe ich meinen ersten API-Endpunkt selbst umgesetzt.» Darunter der Knopf «Moment festhalten»." /><div class="path-text"><h3>Festhalten</h3><p>Ein Gedanke, ein Foto oder eine Sprachmemo: einmal speichern, fertig.</p></div></li>
+          <li><img src="/screens/path/goal.webp" width="720" height="949" loading="lazy" alt="Zwei Wochenziele: «Meinen Lösungsweg im Team erklären» mit zwei von drei Schritten und «Einen Randfall selbst testen», geschafft." /><div class="path-text"><h3>Ziel setzen</h3><p>Setz dir ein Wochenziel und mach es in deinem Tempo.</p></div></li>
+          <li><img src="/screens/path/card.webp" width="720" height="949" loading="lazy" alt="Eine Lernkarte mit der Frage «Was macht einen guten Unit-Test aus?», der eigenen Antwort und der Wahl zwischen «Noch üben» und «Gewusst»." /><div class="path-text"><h3>Üben <span class="path-plus">Plus</span></h3><p>Schreib eigene Lernkarten: Was noch nicht sitzt, kommt wieder dran.</p></div></li>
+          <li><img src="/screens/path/report.webp" width="720" height="949" loading="lazy" alt="Der Lernbericht «Mein erster API-Endpunkt»: sechs von sechs Abschnitten ausgefüllt, vier ausgewählte Einträge." /><div class="path-text"><h3>Bericht schreiben</h3><p>Wähle passende Einträge, schreib deinen Lernbericht nach IPERKA und nimm ihn als PDF mit.</p><a href="./native/beispiel-lernbericht.pdf">Beispiel-PDF ansehen</a></div></li>
+        </ol>
+        <div class="path-end"><a class="button" href="./walkthrough">Ganze Demo öffnen <!--@arrow--></a><p>Notizen und Lernberichte kannst du schon jetzt im Browser ausprobieren.</p></div>
       </section>
       <section class="statement" aria-label="Die Idee">
         <h2>Du musst dich nicht an alles erinnern. <br><em>Nur kurz festhalten.</em></h2>

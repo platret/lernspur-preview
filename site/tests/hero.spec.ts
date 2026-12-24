@@ -68,3 +68,15 @@ test('the app is loaded only when someone wants to write', async ({ page }) => {
   await expect(page.getByLabel('DEINE NOTIZ')).toBeVisible();
   expect(scripts.length).toBeGreaterThan(0);
 });
+
+test('the path from note to report has its four pictures and leads to the demo and the sample', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.locator('.path-steps > li')).toHaveCount(4);
+  for (const picture of await page.locator('.path-steps img').all()) {
+    await picture.scrollIntoViewIfNeeded();
+    await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBe(720);
+  }
+  await expect(page.locator('.path').getByRole('link', { name: 'Beispiel-PDF ansehen' })).toHaveAttribute('href', './native/beispiel-lernbericht.pdf');
+  await page.locator('.path').getByRole('link', { name: 'Ganze Demo öffnen' }).click();
+  await expect(page.locator('#capture-text')).toBeVisible();
+});

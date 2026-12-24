@@ -29,7 +29,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
 .shell-nav .shell-out[aria-current]{background:#dfe7d0;text-decoration:none}
 .shell-nav .shell-out svg{display:none;width:19px;height:19px;flex:none}
 @media(hover:hover){.shell-nav .shell-out:hover{background:#dfe7d0}}
-.shell-status{display:flex;align-items:center;gap:9px;padding-left:24px;border-left:1px solid var(--shell-line,#d0d6c5);font-size:var(--text-label);white-space:nowrap;min-height:26px}
+/* Where larger text or a wider fallback font needs the room, the note breaks into two lines or more. */
+.shell-status{display:flex;align-items:center;gap:9px;padding-left:24px;border-left:1px solid var(--shell-line,#d0d6c5);font-size:var(--text-label);line-height:1.25;min-height:26px;flex:0 1 auto;min-width:min-content}
 .shell-status::before{content:'';flex:none;width:6px;height:6px;border-radius:50%;background:#b95331}
 .shell-menu,.shell-nav .shell-only-phone{display:none}
 
@@ -53,8 +54,9 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
 @media(hover:hover){.shell-more a:hover strong{text-decoration-color:currentcolor}}
 .shell-more a:active strong{color:var(--orange-text)}
 
-/* Where a wider fallback font needs the room, the note breaks into two lines. On a tablet the menu has no room for it at all. */
-@media(max-width:900px){.shell-nav a{padding:0 9px}.shell-header{gap:12px 14px}.shell-nav .shell-out{padding:0 14px;margin:0 0 0 6px}.shell-status{flex:0 1 auto;min-width:0;padding-left:14px;white-space:normal;line-height:1.25}}
+/* On a tablet, and beside a menu in very large text, there is no room for it at all. A menu too long for its line then takes a second one. */
+@media(min-width:761px){.shell-header{container-type:inline-size}@container(max-width:41rem){.shell-status{display:none}.shell-nav{flex-wrap:wrap;justify-content:flex-end}}}
+@media(max-width:900px){.shell-nav a{padding:0 9px}.shell-header{gap:12px 14px}.shell-nav .shell-out{padding:0 14px;margin:0 0 0 6px}.shell-status{padding-left:14px}}
 @media(max-width:900px) and (min-width:761px){.shell-nav{gap:0}.shell-status{display:none}.shell-header{padding:0 4%}}
 @media(max-width:760px){
   html{scroll-padding-top:84px}

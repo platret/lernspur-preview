@@ -195,18 +195,21 @@ function reportsPage(): string {
   <button class="primary" data-action="new-report">${icon('plus')}Lernbericht erstellen</button>
   ${state.reports.length ? state.reports.map(report => `<button class="report-card" data-action="open-report" data-id="${report.id}"><small>${dateLabel(report.dateFrom)} – ${dateLabel(report.dateTo)}</small><h3>${escape(report.title || 'Unbenannter Lernbericht')}</h3><div class="progress"><i style="width:${completion(report) / 6 * 100}%"></i></div><p>${completion(report)} von 6 Abschnitten</p><footer><span class="chip">${ready(report) ? 'Bereit für PDF' : 'Entwurf'}</span>${icon('up')}</footer></button>`).join('') : empty('Der Anfang ist schon gemacht.', 'Wähle einen Zeitraum und eine Kompetenz. Deine Einträge begleiten dich durch IPERKA.', 'report')}`;
 }
+const canBegin = (report: Report) => Boolean(report.competencyIds.length && report.dateFrom && report.dateTo && report.dateFrom <= report.dateTo);
+const sourcesLabel = (report: Report) => `${icon('journal')}${report.captureIds.length} ausgewählte Einträge ${icon('up')}`;
+const matchingEntries = (report: Report) => `<p class="form-label">Passende Einträge · ${reportCaptures(report).length}</p>${reportCaptures(report).map(c => `<div class="source-note"><small>${dateLabel(c.createdAt)}</small><p>${escape(c.text || 'Eintrag mit Anhang')}</p></div>`).join('') || '<p class="notice">Keine passenden Einträge. Du kannst deinen Bericht trotzdem selbst schreiben.</p>'}`;
 function reportPage(report: Report): string {
   return `<button class="back-button" data-action="report-back">${icon('back')}Alle Berichte</button>
   ${heading('Lernbericht · IPERKA', reportSetup ? 'Deine Momente<br/>zusammenbringen.' : 'Deine Erfahrung.<br/>Deine Worte.', reportSetup ? 'Wähle die Grundlage für deinen Bericht.' : `${completion(report)} von 6 Abschnitten ausgefüllt`)}
   ${!reportSetup ? `<div class="progress"><i style="width:${completion(report) / 6 * 100}%"></i></div>` : ''}
   <div class="form-field"><label class="form-label" for="report-title">Titel</label><input class="text-input" id="report-title" placeholder="Zum Beispiel: Den Login verbessern" value="${escape(report.title)}"/></div>
   <div class="form-field"><label class="form-label" for="report-author">Autor / Autorin</label><input class="text-input" id="report-author" autocomplete="name" placeholder="Dein Vor- und Nachname" value="${escape(report.authorName)}"/></div>
-  <div class="date-row"><div><label class="form-label" for="report-from">Von</label><input class="text-input" type="date" id="report-from" value="${report.dateFrom}"/></div><div><label class="form-label" for="report-to">Bis</label><input class="text-input" type="date" id="report-to" min="${report.dateFrom}" value="${report.dateTo}"/></div></div>
+  <div class="date-row"><div><label class="form-label" for="report-from">Von</label><input class="text-input" type="date" max="9999-12-31" id="report-from" value="${report.dateFrom}"/></div><div><label class="form-label" for="report-to">Bis</label><input class="text-input" type="date" max="9999-12-31" id="report-to" min="${report.dateFrom}" value="${report.dateTo}"/></div></div>
   ${reportSetup ? `<div class="form-field"><label class="form-label" for="report-competency">Handlungskompetenz</label><select class="select-input" id="report-competency"><option value="">Bitte wählen</option>${competencies.map(c => `<option value="${c.id}" ${report.competencyIds.includes(c.id) ? 'selected' : ''}>${c.code} · ${c.title}</option>`).join('')}</select></div><div class="notice">Demo-Platzhalter · Noch keine offiziellen Bildungsplan-Codes.</div>
-  <p class="form-label">Passende Einträge · ${reportCaptures(report).length}</p>${reportCaptures(report).map(c => `<div class="source-note"><small>${dateLabel(c.createdAt)}</small><p>${escape(c.text || 'Eintrag mit Anhang')}</p></div>`).join('') || '<p class="notice">Keine passenden Einträge. Du kannst deinen Bericht trotzdem selbst schreiben.</p>'}
-  <button class="primary" data-action="create-report" ${report.competencyIds.length && report.dateFrom && report.dateTo && report.dateFrom <= report.dateTo ? '' : 'disabled'}>Mit IPERKA beginnen ${icon('arrow')}</button>` : `
+  <div class="report-matches">${matchingEntries(report)}</div>
+  <button class="primary" data-action="create-report" ${canBegin(report) ? '' : 'disabled'}>Mit IPERKA beginnen ${icon('arrow')}</button>` : `
   <button class="secondary" data-action="report-tags">${icon('tag')}${report.competencyIds.length} Handlungskompetenzen</button>
-  <button class="secondary" data-action="sources">${icon('journal')}${report.captureIds.length} ausgewählte Einträge ${icon('up')}</button>
+  <button class="secondary" data-action="sources">${sourcesLabel(report)}</button>
   ${sections.map((s, i) => `<section class="iperka-section"><label class="iperka-title" for="section-${s.id}"><span>0${i + 1}</span>${s.title}</label><p>${s.prompt}</p><textarea id="section-${s.id}" class="text-input" placeholder="Deine Gedanken …">${escape(report.sections[s.id])}</textarea></section>`).join('')}
   <button class="primary" id="export-report" data-action="export" ${ready(report) ? '' : 'disabled'}>${icon('share')}Als PDF exportieren</button>
   <p class="notice">Für das fertige PDF: Titel, Name, mindestens eine Kompetenz und alle sechs Abschnitte ausfüllen. In dieser Webvorschau öffnet sich der Druckdialog.</p>${options.remember ? '<p class="saved-caption">Änderungen werden in diesem Browser gespeichert.</p>' : ''}<button class="danger-button" data-action="delete-report">Bericht löschen</button>`}`;
@@ -232,7 +235,7 @@ function sheetBody(): string {
   if (sheet === 'tags' || sheet === 'report-tags') return tagsSheet(sheet === 'report-tags');
   if (sheet === 'filter') return `<div class="form-field"><label class="form-label" for="filter-competency">Handlungskompetenz</label><select id="filter-competency" class="select-input"><option value="">Alle Kompetenzen</option>${competencies.map(c => `<option value="${c.id}" ${filter.competency === c.id ? 'selected' : ''}>${c.code} · ${c.title}</option>`).join('')}</select></div>
   <div class="form-field"><label class="form-label" for="filter-project">Projekt</label><select id="filter-project" class="select-input"><option value="">Alle Projekte</option>${state.projects.map(p => `<option value="${p.id}" ${filter.project === p.id ? 'selected' : ''}>${escape(p.name)}</option>`).join('')}</select></div>
-  <div class="date-row"><div><label class="form-label" for="filter-from">Von</label><input class="text-input" type="date" id="filter-from" value="${filter.from}"/></div><div><label class="form-label" for="filter-to">Bis</label><input class="text-input" type="date" id="filter-to" min="${filter.from}" value="${filter.to}"/></div></div><button class="secondary" data-action="clear-filter">Alle Filter zurücksetzen</button>`;
+  <div class="date-row"><div><label class="form-label" for="filter-from">Von</label><input class="text-input" type="date" max="9999-12-31" id="filter-from" value="${filter.from}"/></div><div><label class="form-label" for="filter-to">Bis</label><input class="text-input" type="date" max="9999-12-31" id="filter-to" min="${filter.from}" value="${filter.to}"/></div></div><button class="secondary" data-action="clear-filter">Alle Filter zurücksetzen</button>`;
   if (sheet === 'detail' && detail) return `<p class="page-eyebrow">${dateLabel(detail.createdAt, true)}</p><label class="sr-only" for="detail-text">Eintrag bearbeiten</label><textarea class="text-input" id="detail-text">${escape(detail.text)}</textarea>${attachment(detail)}<button class="secondary" data-action="tags">${icon('tag')}Kompetenzen und Projekt zuordnen</button>${chips(detail)}${detail.projectId ? `<p class="notice">Projekt: ${escape(projectName(detail.projectId) ?? '')}</p>` : ''}<button class="danger-button" data-action="delete-capture">Eintrag löschen</button><button class="secondary" data-action="cancel-detail">Änderungen verwerfen</button>`;
   if (sheet === 'sources' && activeReport) {
     const report = activeReport;
@@ -288,6 +291,40 @@ function reconcileSources() {
   if (!activeReport) return;
   const matching = new Set(reportCaptures(activeReport).map(c => c.id));
   activeReport.captureIds = activeReport.captureIds.filter(id => matching.has(id));
+}
+/** "Bis" and the chosen entries as they were before a date field was entered. */
+let beforeDate = { to: '', captureIds: [] as string[] };
+let dateField: EventTarget | null = null;
+function rememberDates(entered: EventTarget | null) {
+  // A date field can report the focus again while it still has it, as the cursor moves from the day to the month.
+  if (entered === dateField) return;
+  dateField = entered;
+  beforeDate = sheet === 'filter' ? { to: filter.to, captureIds: [] } : { to: activeReport?.dateTo ?? '', captureIds: activeReport?.captureIds ?? [] };
+}
+/**
+ * A typed date is a new date after every key. So the field stays as it is and only what depends on it is drawn again,
+ * always starting from what was there before: the dates in between must not change anything for good.
+ */
+function dateChanged(input: HTMLInputElement) {
+  const { value } = input;
+  const isFrom = input.id.endsWith('-from');
+  const from = isFrom ? value : sheet === 'filter' ? filter.from : activeReport?.dateFrom ?? '';
+  const to = !isFrom ? value : beforeDate.to && beforeDate.to < from ? from : beforeDate.to;
+  if (isFrom) {
+    const other = scope.querySelector<HTMLInputElement>(`#${input.id.replace('from', 'to')}`);
+    if (other) { other.min = from; other.value = to; }
+  }
+  if (sheet === 'filter') {
+    filter.from = from; filter.to = to;
+    const content = scope.querySelector('.phone-content');
+    if (content) content.innerHTML = journalPage();
+  } else if (activeReport) {
+    activeReport.dateFrom = from; activeReport.dateTo = to; activeReport.captureIds = beforeDate.captureIds;
+    reconcileSources(); saveReport(); updateSaveButton();
+    const matching = scope.querySelector('.report-matches'); if (matching) matching.innerHTML = matchingEntries(activeReport);
+    const begin = scope.querySelector<HTMLButtonElement>('[data-action="create-report"]'); if (begin) begin.disabled = !canBegin(activeReport);
+    const sources = scope.querySelector('[data-action="sources"]'); if (sources) sources.innerHTML = sourcesLabel(activeReport);
+  }
 }
 function updateSaveButton() {
   const button = scope.querySelector<HTMLButtonElement>('#save-capture');
@@ -475,6 +512,7 @@ function listen() {
       saveReport(); updateSaveButton();
     }
   });
+  root.addEventListener('focusin', event => rememberDates(event.target));
   root.addEventListener('change', event => {
     const input = event.target as HTMLInputElement | HTMLSelectElement;
     if (input.id === 'photo-input' && input instanceof HTMLInputElement && input.files?.[0]) { void importPhoto(input.files[0]); return; }
@@ -484,15 +522,13 @@ function listen() {
       if (sheet === 'report-tags') { reconcileSources(); saveReport(); } else if (!detail) persist();
     }
     if (input.id === 'tag-project') { (detail ?? state.draft).projectId = input.value || undefined; if (!detail) persist(); }
+    if (input.type === 'date') { dateChanged(input); return; }
     if (input.id.startsWith('filter-')) {
       const key = input.id.slice(7) as keyof Filters; filter[key] = input.value;
-      if (filter.from && filter.to && filter.to < filter.from) filter.to = filter.from;
       render();
     }
     if (activeReport) {
-      if (input.id === 'report-from') { activeReport.dateFrom = input.value; if (activeReport.dateTo < input.value) activeReport.dateTo = input.value; }
-      else if (input.id === 'report-to') activeReport.dateTo = input.value;
-      else if (input.id === 'report-competency') activeReport.competencyIds = input.value ? [input.value] : [];
+      if (input.id === 'report-competency') activeReport.competencyIds = input.value ? [input.value] : [];
       else if (input.dataset.source && input instanceof HTMLInputElement) {
         const id = input.dataset.source; activeReport.captureIds = input.checked ? [...new Set([...activeReport.captureIds, id])] : activeReport.captureIds.filter(value => value !== id);
       } else return;

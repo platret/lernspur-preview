@@ -56,9 +56,12 @@ test('the turning phone never shows the side that faces away', async ({ page }) 
   await page.goto('./');
   await expect(page.locator('.phone-front')).toBeVisible();
   await expect(page.locator('.phone-back')).toBeHidden();
-  await turnPhone(page, .57);
-  await expect(page.locator('.phone-back')).toBeVisible();
-  await expect(page.locator('.phone-front')).toBeHidden();
+  // The front goes at 120 degrees. A share of .42 is 127 degrees, just past it, and .57 is the back seen straight on.
+  for (const share of [.42, .57]) {
+    await turnPhone(page, share);
+    await expect(page.locator('.phone-back'), `at ${share}`).toBeVisible();
+    await expect(page.locator('.phone-front'), `at ${share}`).toBeHidden();
+  }
 });
 
 test('reduced motion keeps phone still and all chapters usable', async ({ page }) => {

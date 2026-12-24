@@ -11,6 +11,8 @@ export interface DemoOptions {
   remember: boolean;
   /** The note on the first screen has changed: whether it can be saved, and its text. */
   onDraft?: (filled: boolean, text: string) => void;
+  /** Another part of the app is open. */
+  onTab?: (tab: Tab) => void;
   /** A new moment is in the journal. */
   onSaved?: () => void;
 }
@@ -130,6 +132,8 @@ let root: HTMLElement;
 let scope: Document | ShadowRoot;
 let openSheet: Sheet = null;
 let sheetOpener: string | null = null;
+let shownTab: Tab | null = null;
+const tellDraft = () => options.onDraft?.(hasContent(state.draft), state.draft.text);
 
 function persist(): boolean {
   if (!options.remember) return true;
@@ -273,6 +277,7 @@ function render(resetScroll = false) {
   if (sheetElement) { sheetElement.scrollTop = oldSheetScroll; sheetElement.focus({ preventScroll: true }); }
   if (focusNext) scope.querySelector<HTMLElement>(focusNext)?.focus({ preventScroll: true });
   if (toastMessage) mountToast();
+  if (shownTab !== tab) { shownTab = tab; options.onTab?.(tab); if (tab === 'capture') tellDraft(); }
 }
 function saveReport(): boolean {
   if (!activeReport || reportSetup) return true;
@@ -350,7 +355,7 @@ async function importPhoto(file: File) {
     const old = state.draft.photoUri; state.draft.photoUri = canvas.toDataURL('image/jpeg', 0.75);
     if (!persist()) { state.draft.photoUri = old; return; }
   } catch { toast('Dieses Foto konnte nicht geöffnet werden. Versuche JPG oder PNG.'); }
-  finally { mediaBusy = false; render(); }
+  finally { mediaBusy = false; render(); tellDraft(); }
 }
 async function startRecording() {
   if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') { toast('Dieser Browser unterstützt keine Sprachaufnahme. In der nativen App ist sie verfügbar.'); return; }
@@ -379,7 +384,7 @@ function stopRecording(): Promise<void> {
           const old = state.draft.audioUri; state.draft.audioUri = data;
           if (!persist()) state.draft.audioUri = old;
         } catch { toast('Die Sprachmemo konnte nicht gespeichert werden.'); }
-        finally { recorder = null; recording = false; mediaBusy = false; resolve(); }
+        finally { recorder = null; recording = false; mediaBusy = false; tellDraft(); resolve(); }
       })();
     };
     mediaBusy = true; current.stop();
@@ -416,8 +421,8 @@ function listen() {
       case 'example': tab = 'capture'; state.draft.text = 'Heute zum ersten Mal einen Pull Request reviewed. Dabei einen Randfall gefunden, den unsere Tests noch nicht abdecken.'; sheet = null; persist(); render(true); scope.querySelector<HTMLTextAreaElement>('#capture-text')?.focus(); break;
       case 'reset': sheet = 'reset'; render(); break;
       case 'confirm-reset': { const previous = state; state = seed(); if (!persist()) { state = previous; break; } activeReport = null; detail = null; filter = { competency: '', project: '', from: '', to: '' }; tab = 'capture'; sheet = null; saved = false; render(true); break; }
-      case 'remove-photo': delete state.draft.photoUri; persist(); render(); break;
-      case 'remove-audio': delete state.draft.audioUri; persist(); render(); break;
+      case 'remove-photo': delete state.draft.photoUri; persist(); render(); tellDraft(); break;
+      case 'remove-audio': delete state.draft.audioUri; persist(); render(); tellDraft(); break;
       case 'record': if (recording) void stopRecording().then(() => render()); else void startRecording(); break;
       case 'add-project': {
         const input = scope.querySelector<HTMLInputElement>('#new-project'); const name = input?.value.trim(); if (!name) return;
@@ -461,7 +466,7 @@ function listen() {
 
   root.addEventListener('input', event => {
     const input = event.target as HTMLInputElement | HTMLTextAreaElement;
-    if (input.id === 'capture-text') { state.draft.text = input.value; saved = false; persist(); updateSaveButton(); options.onDraft?.(hasContent(state.draft), state.draft.text); }
+    if (input.id === 'capture-text') { state.draft.text = input.value; saved = false; persist(); updateSaveButton(); tellDraft(); }
     if (input.id === 'detail-text' && detail) detail.text = input.value;
     if (activeReport) {
       if (input.id === 'report-title') activeReport.title = input.value;
@@ -519,7 +524,7 @@ export function startDemo(settings: DemoOptions): Demo {
   return {
     write(text) {
       tab = 'capture'; sheet = null; detail = null; activeReport = null; reportSetup = false; saved = false;
-      state.draft.text = text; persist(); render(true); options.onDraft?.(hasContent(state.draft), state.draft.text);
+      state.draft.text = text; persist(); render(true); tellDraft();
     },
   };
 }

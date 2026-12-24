@@ -40,6 +40,29 @@ test('saving is said once, in the moment of the tap, and nothing covers the jour
   await expect(page.locator('.toast')).toHaveCount(0);
 });
 
+test('the text beside the phone fits what the phone shows', async ({ page }) => {
+  await page.goto('./');
+  await begin(page);
+  const app = page.locator('.live-app');
+  const guide = page.locator('.try-status');
+  await app.locator('#photo-input').setInputFiles('public/app-icon.png');
+  await expect(guide).toContainText('Moment festhalten');
+  await expect(page.getByRole('button', { name: 'Im Betrieb' })).toBeEnabled();
+  await app.getByRole('button', { name: 'Foto entfernen' }).click();
+  await expect(guide).toContainText('Was hast du heute gemacht?');
+  await app.getByRole('button', { name: 'Kompetenzen', exact: true }).click();
+  await expect(guide).toContainText('Schau dich um.');
+  await app.getByRole('button', { name: 'Festhalten', exact: true }).click();
+  await expect(guide).toContainText('Was hast du heute gemacht?');
+  // Whoever starts the next note right after saving stays with it.
+  await page.getByLabel('DEINE NOTIZ').fill('Erste Notiz.');
+  await save(page).click();
+  await page.getByLabel('DEINE NOTIZ').fill('Gleich die nächste.');
+  await page.waitForTimeout(800);
+  await expect(guide).toContainText('Moment festhalten');
+  await expect(page.getByLabel('DEINE NOTIZ')).toHaveValue('Gleich die nächste.');
+});
+
 test('an example fills the note, and one can start over', async ({ page }) => {
   await page.goto('./');
   await begin(page);

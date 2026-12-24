@@ -22,11 +22,12 @@ let loading: Promise<typeof import('./hero-app')> | null = null;
 /* A failed attempt is forgotten, so the next tap tries again. */
 const load = () => loading ??= import('./hero-app').catch(error => { loading = null; throw error; });
 
-type Step = 'write' | 'save' | 'saved';
+type Step = 'write' | 'save' | 'saved' | 'browse';
 const words: Record<Step, string> = {
   write: 'Was hast du heute gemacht? Schreib einen Satz ins Telefon oder nimm ein Beispiel.',
   save: 'Tippe jetzt im Telefon auf «Moment festhalten».',
   saved: 'Dein Moment ist im Journal. Tippe ihn an, um ihn zuzuordnen.',
+  browse: 'Schau dich um. Unter «Festhalten» schreibst du deinen nächsten Moment.',
 };
 let step: Step | null = null;
 function show(next: Step) {
@@ -39,7 +40,7 @@ function show(next: Step) {
 function onDraft(filled: boolean, text: string) {
   show(filled ? 'save' : 'write');
   // An example never replaces what someone has written.
-  const own = filled && !examples.some(button => button.dataset.text === text);
+  const own = Boolean(text.trim()) && !examples.some(button => button.dataset.text === text);
   for (const button of examples) button.disabled = own;
 }
 
@@ -82,7 +83,12 @@ async function begin() {
     scene.removeAttribute('role');
     scene.setAttribute('role', 'group');
     scene.setAttribute('aria-label', 'Lernspur zum Ausprobieren');
-    app = runInPhone(screen, { onDraft, onSaved: () => show('saved') });
+    app = runInPhone(screen, {
+      onDraft,
+      onSaved: () => show('saved'),
+      // After saving, the journal opens by itself and the text already speaks about it.
+      onTab: tab => { if (tab !== 'capture' && !(tab === 'journal' && step === 'saved')) show('browse'); },
+    });
   } catch {
     // Not loaded, for example without a connection: the demo page is the other way in.
     location.href = hero.querySelector<HTMLAnchorElement>('.try-all')!.href;

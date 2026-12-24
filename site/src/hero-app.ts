@@ -9,7 +9,7 @@ import { startDemo, type Demo, type DemoOptions } from './demo';
  * Puts the running demo into the screen of the phone on the home page. Loaded only when someone wants to write.
  * The shadow root keeps the demo's styles off the page and the page's styles off the demo.
  */
-export function runInPhone(screen: HTMLElement, events: Pick<DemoOptions, 'onDraft' | 'onSaved'>): Demo & { focusNote(): void } {
+export function runInPhone(screen: HTMLElement, events: Pick<DemoOptions, 'onDraft' | 'onSaved' | 'onTab'>): Demo & { focusNote(): void } {
   const host = document.createElement('div');
   host.className = 'live-app';
   const shadow = host.attachShadow({ mode: 'open' });

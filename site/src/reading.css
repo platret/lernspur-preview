@@ -29,7 +29,6 @@
 .hero-description{max-width:27em;font-size:1.125rem;line-height:1.6;text-wrap:pretty}
 .floating-note{font-size:var(--text-small)}
 .scene-caption{bottom:-22px;font-size:var(--text-label);letter-spacing:0}
-.hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px}
 .hero-note{max-width:28em;margin-top:18px;font-size:var(--text-small);line-height:1.5;color:var(--muted);text-wrap:pretty}
 
 /* The idea */

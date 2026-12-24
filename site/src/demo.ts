@@ -173,7 +173,7 @@ function capturePage(): string {
   <div class="note-actions"><label class="upload-label">${icon('photo')}Foto<input id="photo-input" type="file" accept="image/*" aria-label="Foto hinzufügen" ${mediaBusy ? 'disabled' : ''}/></label>
   <button data-action="record" ${mediaBusy ? 'disabled' : ''}>${icon(recording ? 'stop' : 'wave')}${recording ? 'Stopp' : 'Sprachmemo'}</button></div></div>
   ${recording ? '<div class="recording" role="status">● Aufnahme läuft · zum Beenden auf Stopp tippen</div>' : ''}${attachment(draft, true)}
-  <button class="optional" data-action="tags">${icon('tag')}<span><b>Kompetenz oder Projekt</b><small>${tags ? escape(tags) : 'Optional · geht auch später'}</small></span>${icon('plus')}</button>
+  <button class="optional" data-action="tags">${icon('tag')}<span><b>Kompetenz oder Projekt</b><small${tags ? '' : ' class="hint"'}>${tags ? escape(tags) : 'Optional · geht auch später'}</small></span>${icon('plus')}</button>
   <div class="nudge">${icon('sparkle')}<span>Auch kleine Aha-Momente<br/>sind eine Spur wert.</span></div>`;
 }
 function captureCard(capture: Capture): string {

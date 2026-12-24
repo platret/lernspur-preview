@@ -42,6 +42,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #b95331;outline-offset:2p
 .sheet:focus{outline:none}
 .phone.in-hero :is(button,.capture-card,.primary){-webkit-tap-highlight-color:transparent}
 @media(max-width:380px),(max-height:780px){
+  /* The line below the option would be cut in half by the button. */
+  .in-hero .optional .hint{display:none}
   .in-hero .phone-content{padding-top:10px}
   .in-hero .app-brand{margin-bottom:12px}
   .in-hero .page-title{font-size:26px;margin-bottom:5px}

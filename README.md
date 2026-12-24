@@ -74,11 +74,16 @@ site/
 │   ├── phone.ts          Ergänzt das stehende Phone um Rückseite, Kanten und Drehung
 │   ├── pictures.css      App-Bilder und die Reihe der Store-Motive
 │   ├── pictures/         Kleine Kopien in AVIF und WebP, erzeugt
-│   ├── demo.ts           Lokale interaktive Basis-Demo
-│   └── demo.css          Gestaltung der Basis-Demo
+│   ├── hero-try.ts/.css  «Halte deinen ersten Moment fest»: dreht das Phone nach vorn und startet die Demo darin
+│   ├── hero-app.ts/.css  Die Demo im Phone der Startseite, erst bei Bedarf geladen, ohne Speicherung
+│   ├── path.css          Der Weg von der Notiz zum Lernbericht auf der Startseite
+│   ├── demo.ts           Interaktive Basis-Demo, auf eigener Seite und im Phone der Startseite
+│   ├── demo.css          Gestaltung der Basis-Demo
+│   ├── walkthrough.ts    Startet die Demo auf ihrer eigenen Seite, speichert im Browser
+│   └── print-report.css  Druckansicht eines fertigen Lernberichts
 ├── public/
 │   ├── share.jpg         Vorschaubild für geteilte Links, 1200 × 630
-│   ├── screens/          Aktuelle App-Aufnahmen
+│   ├── screens/          Aktuelle App-Aufnahmen, in path/ Ausschnitte aus store/screenshots
 │   └── native/           Bestehende Screens und Beispiel-PDF
 └── tests/                Browser-Journeys und Prüfungen für alle Seiten
 ```

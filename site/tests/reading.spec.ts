@@ -98,7 +98,7 @@ test('on a phone the menu stays in reach and names every page', async ({ page })
   await page.getByRole('button', { name: 'Menü' }).click();
   const menu = page.locator('.shell-nav');
   await expect(menu).toBeInViewport({ ratio: 1 });
-  await expect(menu.getByRole('link')).toHaveText(['Startseite', 'Demo', 'App-Einblicke', 'Free & Plus', 'Version 1.0', 'Hilfe', 'Datenschutz']);
+  await expect(menu.getByRole('link')).toHaveText(['Startseite', 'App-Einblicke', 'Free & Plus', 'Version 1.0', 'Hilfe', 'Datenschutz', 'Demo']);
   await menu.getByRole('link', { name: 'Datenschutz' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Deine Daten.');
 });

@@ -20,12 +20,12 @@ interface Item { slug: string; label: string; stands?: 'out'; phone?: true }
 /* On a computer the name leads home and the footer to Datenschutz. In the phone menu every page has its own line. */
 const menu: Item[] = [
   { slug: '', label: 'Startseite', phone: true },
-  { slug: 'walkthrough', label: 'Demo', stands: 'out' },
   { slug: 'native', label: 'App-Einblicke' },
   { slug: '#plus', label: 'Free & Plus' },
   { slug: 'release', label: 'Version 1.0' },
   { slug: 'support', label: 'Hilfe' },
   { slug: 'privacy', label: 'Datenschutz', phone: true },
+  { slug: 'walkthrough', label: 'Demo', stands: 'out' },
 ];
 const footerLinks = [
   { slug: 'walkthrough', label: 'Demo' },
@@ -45,7 +45,7 @@ const missing = (page: Page) => page.slug === '404';
 const link = (page: Page, slug: string) => `${missing(page) ? origin : '.'}/${slug}`;
 const anchor = (page: Page) => (item: Item) => {
   const style = item.phone ? ' class="shell-only-phone"' : item.stands ? ' class="shell-out"' : '';
-  return `<a${style} href="${page.slug === '' && item.slug === '' ? '#' : link(page, item.slug)}"${item.slug === page.slug ? ' aria-current="page"' : ''}>${text(item.label)}</a>`;
+  return `<a${style} href="${page.slug === '' && item.slug === '' ? '#' : link(page, item.slug)}"${item.slug === page.slug ? ' aria-current="page"' : ''}>${text(item.label)}${item.stands ? arrow : ''}</a>`;
 };
 
 function head(page: Page): string {

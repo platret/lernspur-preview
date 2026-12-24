@@ -272,8 +272,10 @@ function render(resetScroll = false) {
   const oldSheetScroll = scope.querySelector('.sheet')?.scrollTop ?? 0;
   const hadFocus = root.contains(scope.activeElement);
   const focused = controlKey(scope.activeElement);
-  if (sheet && !openSheet) { sheetOpener = focused; toastMessage = ''; }
-  const focusNext = !sheet && openSheet ? sheetOpener : focused;
+  const opens = sheet && !openSheet;
+  if (opens) { sheetOpener = focused; toastMessage = ''; }
+  // A sheet that opens keeps the focus itself, even where the button that opened it is still in reach beside the phone.
+  const focusNext = opens ? null : !sheet && openSheet ? sheetOpener : focused;
   openSheet = sheet;
   root.innerHTML = options.frame === 'phone' ? `<div class="phone in-hero">${phone()}</div>` : `<div class="layout"><aside class="intro"><div class="eyebrow">Für deinen Weg durch die Lehre</div><h1>Lernen passiert.<br/><em>Halte es fest.</em></h1><p class="intro-copy">Der gelöste Fehler. Das erste Code-Review. Der kleine Aha-Moment. Aus deinem Arbeitsalltag wird ein Lernjournal — ganz nebenbei.</p><span class="pill">${icon('leaf')}Kleine Momente. Sichtbarer Fortschritt.</span>
   <nav class="tour" aria-label="Interaktive Tour"><div class="tour-heading"><span>ENTDECKE LERNSPUR</span><button data-action="help">So funktioniert’s</button></div>${steps.map((step, i) => `<button class="tour-step ${tab === step.tab ? 'active' : ''}" data-tab="${step.tab}" ${tab === step.tab ? 'aria-current="step"' : ''}><span class="tour-number">0${i + 1}</span><span><span class="step-title">${step.title}</span><span class="step-detail" style="display:block">${step.detail}</span></span>${tab === step.tab ? icon('arrow') : ''}</button>`).join('')}</nav><div class="privacy-note">${icon('lock')}Ohne Konto. Ohne Cloud. Einfach dein Journal.</div></aside>
@@ -549,7 +551,8 @@ function listen() {
     if (event.key === 'Tab' && options.frame === 'page') {
       const elements = [...scope.querySelectorAll<HTMLElement>('.sheet button, .sheet input, .sheet textarea, .sheet select, .sheet a')].filter(el => !el.hasAttribute('disabled'));
       const first = elements[0], last = elements.at(-1);
-      if (event.shiftKey && (scope.activeElement === first || scope.activeElement?.classList.contains('sheet'))) { event.preventDefault(); last?.focus(); }
+      if (!scope.querySelector('.sheet')?.contains(scope.activeElement)) { event.preventDefault(); first?.focus(); }
+      else if (event.shiftKey && (scope.activeElement === first || scope.activeElement?.classList.contains('sheet'))) { event.preventDefault(); last?.focus(); }
       else if (!event.shiftKey && scope.activeElement === last) { event.preventDefault(); first?.focus(); }
     }
   });

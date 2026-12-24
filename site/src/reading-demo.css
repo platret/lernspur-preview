@@ -32,6 +32,7 @@
 .note-label{font-size:var(--text-label);letter-spacing:.06em}
 .note-label svg{width:18px;height:18px}
 .note-card textarea{height:112px;font-size:var(--text-body);line-height:1.5}
+.note-card:has(textarea:focus){outline:2px solid #4f7040;outline-offset:2px}
 .phone ::placeholder{color:#686e5f;opacity:1}
 .note-actions{gap:22px;padding:4px 0}
 .note-actions button,.upload-label{min-height:44px;font-size:var(--text-small)}
@@ -72,6 +73,8 @@
 .capture-meta,.unassigned,.project,.capture-card .project{font-size:var(--text-label)}
 .capture-meta svg,.project svg{width:15px;height:15px}
 .capture-card p{font-size:1rem;line-height:1.5}
+/* A pasted address or a very long word breaks instead of widening the journal. */
+.capture-card p,.source-note p,.project,.report-card h3{overflow-wrap:anywhere}
 .chip{padding:4px 10px;font-size:var(--text-label);line-height:1.4}
 .empty{padding:32px 10px;font-size:1rem;line-height:1.55}
 .notice,.tour-tip{padding:12px 14px;font-size:var(--text-small);line-height:1.5}

@@ -64,7 +64,11 @@
 .privacy>p:not(.eyebrow){font-size:var(--text-body);line-height:1.65}
 .privacy-notes{flex-wrap:wrap;gap:10px 30px;font:500 var(--text-small)/1.5 inherit;font-family:inherit;letter-spacing:0}
 
-/* Free and Plus */
+/* Free and Plus: both cards share their rows, so prices, lists and buttons stand level. The small print about Plus stands below its card. */
+.plan-grid{max-width:none;grid-template-rows:repeat(5,auto);gap:0 24px}
+.plan{grid-row:span 5;display:grid;grid-template-rows:subgrid;justify-items:start}
+.plan-label{align-items:center;min-height:32px}
+.plan .button{align-self:end}
 .plans-intro>p:last-child{font-size:var(--text-body);line-height:1.65}
 .plan-label{font:var(--text-label)/1.5 var(--mono);letter-spacing:.08em}
 .plan-label span{padding:4px 9px;font-size:var(--text-label);letter-spacing:.04em}
@@ -74,7 +78,7 @@
 .plan ul{font-size:1rem;line-height:1.45}
 .plan li{display:flex}
 .plan li::before{flex:none}
-.plan-note{font-size:var(--text-small);line-height:1.6;color:#d0dac7;text-wrap:pretty}
+.plan-note{grid-column:2;margin-top:18px;padding:0 37px;font-size:var(--text-small);line-height:1.6;color:var(--muted);text-wrap:pretty}
 
 /* Questions: the whole row opens the answer, not only the line of text. */
 .faq details{padding:0}
@@ -130,6 +134,10 @@
   .privacy-notes{display:grid;justify-content:center;justify-items:start;gap:8px;font-size:1rem}
   .privacy>p br,.plans-intro>p br{display:none}
   .privacy>p{text-wrap:balance}
+  .plan-grid{grid-template-rows:none}
+  .plan{grid-row:auto;grid-template-rows:none}
+  .plan+.plan{margin-top:20px}
+  .plan-note{grid-column:1;padding:0 6px}
   .plan .button{padding-inline:18px}
   .faq summary{font-size:var(--text-body)}
   .outro .button{font-size:1rem;gap:18px}

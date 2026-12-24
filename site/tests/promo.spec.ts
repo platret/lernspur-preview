@@ -82,6 +82,19 @@ test('without a graphics chip the phone is a still picture of the front', async 
   expect(await page.locator('.phone-model').evaluate(el => getComputedStyle(el).transform)).toBe(before);
 });
 
+test('Free and Plus line up with their heading and with each other', async ({ page }) => {
+  for (const width of [768, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('./');
+    const { heading, card, buttons } = await page.evaluate(() => {
+      const box = (name: string) => [...document.querySelectorAll(`.plans ${name}`)].map(el => el.getBoundingClientRect());
+      return { heading: box('h2')[0].left, card: box('.plan')[0].left, buttons: box('.plan .button').map(button => Math.round(button.top)) };
+    });
+    expect(card, `${width}px`).toBeCloseTo(heading, 0);
+    expect(buttons[0], `${width}px`).toBe(buttons[1]);
+  }
+});
+
 test('demo link, current gallery and honest Plus status remain available', async ({ page }) => {
   await page.goto('./');
   await page.locator('summary').filter({ hasText: 'Was bekomme ich mit Plus?' }).click();

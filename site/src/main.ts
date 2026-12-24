@@ -17,6 +17,8 @@ const next = document.querySelector<HTMLButtonElement>('.rail-next')!;
 const turningPhone = buildPhone(document.querySelector<HTMLElement>('.phone-scene')!);
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const mobile = window.matchMedia('(max-width: 760px)');
+/** Too low to hold the chapters on the screen: their text would stay below the edge. The same limit is in style.css. */
+const low = window.matchMedia('(max-height: 37.4375em)');
 let current = 0;
 let queued = false;
 let travel = 0;
@@ -24,7 +26,7 @@ let travel = 0;
 let turnFrom = 0;
 let turnLength = 1;
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
-const nativeRail = () => mobile.matches || reducedMotion.matches;
+const nativeRail = () => mobile.matches || low.matches || reducedMotion.matches;
 
 function update() {
   queued = false;
@@ -68,6 +70,7 @@ window.addEventListener('scroll', schedule, { passive: true });
 window.addEventListener('resize', measure);
 reducedMotion.addEventListener('change', measure);
 mobile.addEventListener('change', measure);
+low.addEventListener('change', measure);
 const sizes = new ResizeObserver(measure);
 sizes.observe(viewport);
 sizes.observe(heroPin);

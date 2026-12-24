@@ -1,3 +1,11 @@
 /* The app pictures. build/pictures.ts puts every one into a <picture> with small AVIF and WebP copies. */
 picture{display:contents}
 .phone-screen img{width:100%;height:100%;object-fit:cover}
+
+/*
+ * The row of store pictures on Version 1.0. `loading="lazy"` alone fetches all six, because the ones
+ * out of sight are close by. The browser leaves a box with content-visibility alone until it comes near.
+ */
+.gallery picture{display:block;flex:none;height:580px;aspect-ratio:1320/2868;border-radius:26px;background:#e2e6d9;box-shadow:0 14px 26px #243c3017;scroll-snap-align:start;content-visibility:auto}
+.gallery picture img{width:100%;height:100%;box-shadow:none}
+@media(max-width:760px){.gallery picture{height:490px;border-radius:22px}}

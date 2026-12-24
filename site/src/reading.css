@@ -51,7 +51,8 @@
 /* Your way. On a wide screen the green label stays on the paper instead of drifting off to the right. */
 @media(min-width:761px){.learning-visual{max-width:490px}}
 .paper-caption{font-size:var(--text-label);letter-spacing:.06em}
-.learning-paper p{max-width:none;padding-right:64px;font-size:var(--text-small);line-height:1.6;overflow:hidden}
+/* The star needs its 64px only beside the last line. On a narrow paper "Lösungsweg" (just under 6.2em, 35px after the tick) gets that room first, so that larger text does not cut it. */
+.learning-paper p{max-width:none;padding-right:clamp(0px,100% - 35px - 6.2em,64px);font-size:var(--text-small);line-height:1.6;overflow:hidden}
 .module-chip{font-size:var(--text-small)}
 .module-chip span{color:#54683f}
 .learning h2,.plans h2,.faq h2{letter-spacing:-.03em;line-height:1.1;text-wrap:balance}
@@ -136,6 +137,9 @@
   .story-card{min-height:640px}
   /* With larger text the column stays as wide as the screen, and the corners of the tilted paper do not widen the page. */
   .learning{grid-template-columns:minmax(0,1fr);overflow-x:clip}
+  /* Where the paper is narrower than that word even so (320px with double-size text), it breaks with a hyphen. */
+  .learning-visual{container-type:inline-size}
+  @container(max-width:calc(91px + 5.4rem)){.learning-paper p{hyphens:auto}}
   .module-chip{max-width:100%;margin-right:-6px;padding:13px 18px;font-size:var(--text-small)}
   .privacy-notes{display:grid;justify-content:center;justify-items:start;gap:8px;font-size:1rem}
   .privacy>p br,.plans-intro>p br{display:none}

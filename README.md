@@ -53,19 +53,32 @@ npm run dev
 
 ```text
 site/
-├── index.html            Promo-Einstieg
+├── index.html            Startseite, vollständig als HTML
 ├── walkthrough.html      Einstieg der Basis-Demo
+├── native.html           App-Einblicke
+├── release.html          Version 1.0
+├── privacy.html          Datenschutz
+├── support.html          Hilfe
+├── 404.html              Seite für falsche Adressen
+├── build/
+│   ├── pages.ts          Titel, Beschreibung und Adresse jeder Seite
+│   └── shell.ts          Gemeinsamer Kopf, Menü und Fuss, dazu _headers und sitemap.xml
 ├── src/
-│   ├── main.ts           Promo-Inhalte und Scroll-Interaktionen
-│   ├── style.css         Layout, Phone-Modell und Responsive Styles
+│   ├── shell.css         Farben, Grundregeln, Menü und Fuss für alle Seiten
+│   ├── style.css         Startseite und Phone-Modell
+│   ├── pages.css         App-Einblicke, Version 1.0, Datenschutz, Hilfe, 404
+│   ├── main.ts           Scroll-Interaktionen der Startseite
+│   ├── phone.ts          Ergänzt das stehende Phone um Rückseite, Kanten und Drehung
 │   ├── demo.ts           Lokale interaktive Basis-Demo
 │   └── demo.css          Gestaltung der Basis-Demo
 ├── public/
+│   ├── share.jpg         Vorschaubild für geteilte Links, 1200 × 630
 │   ├── screens/          Aktuelle App-Aufnahmen
-│   ├── native/           Bestehende Screens und Beispiel-PDF
-│   └── native.html       Galerie
-└── tests/                Browser-Journeys für Promo und Demo
+│   └── native/           Bestehende Screens und Beispiel-PDF
+└── tests/                Browser-Journeys und Prüfungen für alle Seiten
 ```
+
+Eine Seite holt sich die gemeinsamen Teile mit Kommentaren wie `<!--@head-->`, `<!--@header-->` und `<!--@footer-->`; sie werden beim Bauen eingesetzt. Alle Seiten sind ohne JavaScript lesbar. Das 3D-Phone kommt nur dazu, wenn der Browser mit Grafikchip zeichnet; sonst bleibt es ein stehendes Bild. Interne Links stehen ohne `.html`, weil beide Hosts diese Adressen direkt beantworten. Die Adressen mit `.html` bleiben gültig.
 
 ### Prüfen
 
@@ -73,23 +86,25 @@ site/
 cd site
 npm run build
 npx playwright install chromium webkit
-# In einem zweiten Terminal, während npm run dev läuft:
 npx playwright test
 ```
 
-Der Build prüft TypeScript strikt. Die Browser-Journeys laufen in Desktop-Chromium und iPhone-WebKit: Rotation, Kapitel-Navigation, reduzierte Bewegung, Galerie, lokale Erfassung, Filter und Berichte.
+Die Tests starten den Server für die gebaute Seite selbst. Auf GitHub laufen Build und Tests bei jedem Push (`.github/workflows/check.yml`).
+
+Der Build prüft TypeScript strikt. Die Browser-Journeys laufen in Desktop-Chromium und iPhone-WebKit: Rotation, Kapitel-Navigation, reduzierte Bewegung, Galerie, lokale Erfassung, Filter und Berichte. Dazu kommen Metadaten, interne Links, fremde Anfragen, die 404-Seite und die Seiten ohne JavaScript.
 
 ### Veröffentlichen
 
-GitHub Pages veröffentlicht `main` aus dem Repository-Stammverzeichnis. Der Quellcode liegt in `site/`; die gebauten Seiten liegen im Stammverzeichnis.
+Ein Push auf `main` veröffentlicht an zwei Orten: Cloudflare baut `site/` und liefert `site/dist` unter [lernspur.alexplatret.com](https://lernspur.alexplatret.com/) aus (`wrangler.jsonc`, `_headers`). GitHub Pages zeigt die gebaute Kopie im Repository-Stammverzeichnis; sie ändert sich nur mit diesen Schritten:
 
 ```sh
 cd site
 npm ci
 npm run build
+rm -r ../assets
 cp -R dist/. ../
 cd ..
-git add index.html walkthrough.html native.html assets screens native logo.svg app-icon.png site README.md .nojekyll
+git add *.html _headers robots.txt sitemap.xml share.jpg assets screens native store vendor logo.svg app-icon.png site README.md .nojekyll
 git commit -m "Update Lernspur website"
 git push origin main
 ```

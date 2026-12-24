@@ -64,6 +64,9 @@
 .privacy>p:not(.eyebrow){font-size:var(--text-body);line-height:1.65}
 .privacy-notes{flex-wrap:wrap;gap:10px 30px;font:500 var(--text-small)/1.5 inherit;font-family:inherit;letter-spacing:0}
 
+/* The coloured part of a heading moves to its own line before it breaks. */
+.plans h2 em,.story-heading h2 em{display:inline-block;text-wrap:balance}
+
 /* Free and Plus: both cards share their rows, so prices, lists and buttons stand level. The small print about Plus stands below its card. */
 .plan-grid{max-width:none;grid-template-rows:repeat(5,auto);gap:0 24px}
 .plan{grid-row:span 5;display:grid;grid-template-rows:subgrid;justify-items:start}

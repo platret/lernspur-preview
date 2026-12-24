@@ -158,7 +158,7 @@ const completion = (report: Report) => sections.filter(s => report.sections[s.id
 const ready = (report: Report) => Boolean(report.title.trim() && report.authorName.trim() && report.competencyIds.length && report.dateFrom && report.dateTo && report.dateFrom <= report.dateTo && completion(report) === 6);
 const matches = (capture: Capture, f: Filters) => (!f.competency || capture.competencyIds.includes(f.competency)) && (!f.project || capture.projectId === f.project) && (!f.from || localDate(new Date(capture.createdAt)) >= f.from) && (!f.to || localDate(new Date(capture.createdAt)) <= f.to);
 const reportCaptures = (report: Report) => state.captures.filter(c => matches(c, { from: report.dateFrom, to: report.dateTo, competency: '', project: '' }) && c.competencyIds.some(id => report.competencyIds.includes(id)));
-const heading = (eyebrow: string, title: string, subtitle: string) => `<div class="page-eyebrow">${escape(eyebrow)}</div><h2 class="page-title">${title}</h2><p class="page-subtitle">${subtitle}</p>`;
+const heading = (eyebrow: string, title: string, subtitle: string) => `<div class="page-eyebrow">${escape(eyebrow)}</div><h2 class="page-title" tabindex="-1">${title}</h2><p class="page-subtitle">${subtitle}</p>`;
 const chips = (capture: Capture) => capture.competencyIds.length ? `<div class="chips">${capture.competencyIds.map(id => `<span class="chip">${escape(competencyLabel(id)?.code ?? id)}</span>`).join('')}</div>` : '<span class="unassigned">Noch nicht zugeordnet</span>';
 const attachment = (capture: Capture, removable = false) => `${capture.photoUri ? `<img class="photo-preview" src="${escape(capture.photoUri)}" alt="Foto zum Eintrag"/>${removable ? '<button class="remove" data-action="remove-photo">Foto entfernen</button>' : ''}` : ''}${capture.audioUri ? `<div class="memo"><audio controls src="${escape(capture.audioUri)}" aria-label="Sprachmemo abspielen"></audio></div>${removable ? '<button class="remove" data-action="remove-audio">Memo entfernen</button>' : ''}` : ''}`;
 const empty = (title: string, text: string, symbol = 'journal') => `<div class="empty">${icon(symbol)}<b>${title}</b>${text}</div>`;
@@ -254,8 +254,9 @@ function modal(): string {
 function controlKey(element: Element | null): string | null {
   if (!(element instanceof HTMLElement)) return null;
   if (element.id) return `#${CSS.escape(element.id)}`;
-  const { tab: tabName, action, id } = element.dataset;
+  const { tab: tabName, action, id, source } = element.dataset;
   if (tabName) return `${element.closest('.tabbar') ? '.tabbar' : '.tour'} [data-tab="${tabName}"]`;
+  if (source) return `[data-source="${CSS.escape(source)}"]`;
   return action ? `[data-action="${action}"]${id ? `[data-id="${CSS.escape(id)}"]` : ''}` : null;
 }
 function phone(): string {
@@ -264,9 +265,12 @@ function phone(): string {
   ${tab === 'capture' ? `<div class="save-area" ${sheet ? 'inert' : ''}><button class="primary" id="save-capture" data-action="save" ${(!hasContent(state.draft) && !recording) || mediaBusy ? 'disabled' : ''}>${icon(saved ? 'check' : 'plus')}<span>${saved ? 'Im Journal gespeichert' : 'Moment festhalten'}</span>${icon('arrow', 'end')}</button><small>Automatisch datiert. Ganz ohne Pflichtfelder.</small></div>` : ''}
   <nav class="tabbar" aria-label="App-Navigation" ${sheet ? 'inert' : ''}>${steps.map(step => `<button class="tab ${tab === step.tab ? 'active' : ''}" data-tab="${step.tab}" ${tab === step.tab ? 'aria-current="page"' : ''}>${icon(step.icon)}<span>${({ capture: 'Festhalten', journal: 'Journal', reports: 'Berichte', coverage: 'Kompetenzen' })[step.tab]}</span></button>`).join('')}</nav>${modal()}`;
 }
+/** The control that was used is gone: the keyboard goes on from the top of the new screen instead of the top of the page. */
+const focusTitle = () => scope.querySelector<HTMLElement>('.page-title')?.focus({ preventScroll: true });
 function render(resetScroll = false) {
   const oldScroll = resetScroll ? 0 : scope.querySelector('.phone-content')?.scrollTop ?? 0;
   const oldSheetScroll = scope.querySelector('.sheet')?.scrollTop ?? 0;
+  const hadFocus = root.contains(scope.activeElement);
   const focused = controlKey(scope.activeElement);
   if (sheet && !openSheet) { sheetOpener = focused; toastMessage = ''; }
   const focusNext = !sheet && openSheet ? sheetOpener : focused;
@@ -278,6 +282,7 @@ function render(resetScroll = false) {
   const sheetElement = scope.querySelector<HTMLElement>('.sheet');
   if (sheetElement) { sheetElement.scrollTop = oldSheetScroll; sheetElement.focus({ preventScroll: true }); }
   if (focusNext) [...scope.querySelectorAll<HTMLElement>(focusNext)].find(element => element.checkVisibility())?.focus({ preventScroll: true });
+  if (hadFocus && !scope.querySelector(':focus')) focusTitle();
   if (toastMessage) mountToast();
   if (shownTab !== tab) { shownTab = tab; options.onTab?.(tab); if (tab === 'capture') tellDraft(); }
 }
@@ -356,7 +361,10 @@ async function saveCapture() {
   const oldDraft = state.draft;
   state.captures.unshift(capture); state.draft = blankCapture();
   if (!persist()) { state.captures.shift(); state.draft = oldDraft; return; }
+  // The blur closes the keyboard of a phone: drawn again, the empty note would otherwise take the focus back.
+  const usedButton = scope.activeElement?.id === 'save-capture';
   saved = true; (scope.activeElement as HTMLElement)?.blur(); render();
+  if (usedButton) focusTitle();
   // The button says so already. On the home page the text beside the phone and the journal say it too, so nothing covers the note there.
   if (options.frame === 'phone') { options.onSaved?.(); window.setTimeout(() => landInJournal(capture.id), 550); }
   else toast('Dein Moment ist im Journal.', 2000);

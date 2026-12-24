@@ -22,6 +22,10 @@
 /* First screen. An italic Ü stands .88 of the font size high and a p hangs .25 low: the last line needs that much room. */
 .hero h1{letter-spacing:-.045em;line-height:1.04;margin:26px 0 28px}
 .hero h1 em{display:block;margin-top:.12em}
+/* On a low window the headline gives way, so that the button and the note below it stay on the first screen. */
+@media(min-width:761px){.hero h1{--fits:calc(31svh - 144px);font-size:min(clamp(75px,8.8vw,138px),max(64px,var(--fits)))}}
+/* Below this width the button and the link stand below each other and the sentence is a line longer. */
+@media(max-width:1262px) and (min-width:761px){.hero h1{--fits:calc(31svh - 166px)}}
 .hero-description{max-width:27em;font-size:1.125rem;line-height:1.6;text-wrap:pretty}
 .floating-note{font-size:var(--text-small)}
 .scene-caption{bottom:-22px;font-size:var(--text-label);letter-spacing:0}
@@ -103,7 +107,7 @@
   html{scroll-padding-top:84px}
   body>.shell-header{position:fixed}
   /* "Lernen passiert." fits on one line, which leaves room for the sentence, the button and the phone. */
-  .hero-pin{padding-top:88px;padding-bottom:0;gap:20px}
+  .hero-pin{padding-top:88px;padding-bottom:0;gap:36px}
   .hero h1{font-size:min(13.4vw,72px);margin:0 0 14px;line-height:1.04}
   .hero-stage{min-height:270px;max-height:none;place-items:start center}
   .hero-stage::after{display:none}

@@ -6,7 +6,8 @@
 :root{font-family:'Avenir Next','Trebuchet MS',sans-serif;color:#243d32;background:#f5f3eb;font-synthesis:none;--paper:#f5f3eb;--green:#294c3d;--ink:#243d32;--muted:#55645a;--sage:#dfe7d0;--line:#d7dccc;--orange:#b95331;--orange-text:#a24322;--focus:var(--orange);--serif:'Iowan Old Style','Palatino Linotype',Georgia,serif;--mono:ui-monospace,'Courier New',monospace;--text-body:1.0625rem;--text-small:.9375rem;--text-label:.8125rem}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0}
+/* A word longer than its line, as with large text on a small phone, breaks instead of running off the page. */
+body{margin:0;overflow-wrap:break-word}
 a{color:inherit}
 a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:4px}
 .skip-link{position:fixed;left:15px;top:15px;z-index:20;background:#fff;padding:15px;transform:translateY(-150%)}

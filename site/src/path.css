@@ -57,6 +57,17 @@
   .path h3{font-size:22px;margin-bottom:4px}
   .path-end{margin-top:26px}
 }
+/* With larger text on a small phone the words get the whole width, below their picture. */
+@media(max-width:700px){
+  .path-steps{container-type:inline-size}
+  @container(max-width:15rem){
+    .path-steps li:nth-child(n){grid-template-columns:26px minmax(0,1fr)}
+    .path-steps li:nth-child(n) img{max-width:132px;margin-bottom:12px}
+    .path-text{grid-column:2;grid-row:2}
+    .path-steps li:not(:last-child)::after{grid-row:1/3}
+    .path-text p{hyphens:auto;overflow-wrap:anywhere}
+  }
+}
 @media(max-width:380px){.path h2{font-size:34px}.path-steps li{grid-template-columns:26px minmax(0,112px) minmax(0,1fr);gap:0 12px}}
 /* The line grows with the page where the browser can tie it to scrolling. Everywhere else it is simply there. */
 @supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){

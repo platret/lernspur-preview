@@ -71,7 +71,7 @@
 /* Free and Plus: both cards share their rows, so prices, lists and buttons stand level. The small print about Plus stands below its card. */
 .plan-grid{max-width:none;grid-template-rows:repeat(5,auto);gap:0 24px}
 .plan{grid-row:span 5;display:grid;grid-template-rows:subgrid;justify-items:start}
-.plan-label{align-items:center;min-height:32px}
+.plan-label{align-items:center;flex-wrap:wrap;gap:6px 10px;min-height:32px}
 .plan .button{align-self:end}
 .plans-intro>p:last-child{font-size:var(--text-body);line-height:1.65}
 .plan-label{font:var(--text-label)/1.5 var(--mono);letter-spacing:.08em}
@@ -134,11 +134,13 @@
   .story-copy>p:not(.eyebrow){font-size:var(--text-body);line-height:1.55}
   .story-foot{font-size:var(--text-small)}
   .story-card{min-height:640px}
-  .module-chip{margin-right:-6px;padding:13px 18px;font-size:var(--text-small)}
+  /* With larger text the column stays as wide as the screen, and the corners of the tilted paper do not widen the page. */
+  .learning{grid-template-columns:minmax(0,1fr);overflow-x:clip}
+  .module-chip{max-width:100%;margin-right:-6px;padding:13px 18px;font-size:var(--text-small)}
   .privacy-notes{display:grid;justify-content:center;justify-items:start;gap:8px;font-size:1rem}
   .privacy>p br,.plans-intro>p br{display:none}
   .privacy>p{text-wrap:balance}
-  .plan-grid{grid-template-rows:none}
+  .plan-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
   .plan{grid-row:auto;grid-template-rows:none}
   .plan+.plan{margin-top:20px}
   .plan-note{grid-column:1;padding:0 6px}

@@ -63,7 +63,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
   .shell-brand span{font-size:20px}
   .shell-status{border:0;padding:0;margin-left:auto;gap:7px}
   .shell-footer{grid-template-columns:1fr;padding:30px 7% max(28px,env(safe-area-inset-bottom));gap:18px}
-  .shell-footer nav{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+  /* Two columns, the wider one for the longest link. With larger text, where it no longer fits, one below the other. */
+  .shell-footer nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(8.75rem,40%)),auto));justify-content:stretch;gap:0 14px}
   .shell-footer nav a{min-height:44px}
   .shell-footer>p{grid-column:1;text-align:left}
   .shell-more{margin:4px 0 0;padding-top:24px}

@@ -76,7 +76,7 @@ test('the path from note to report has its four pictures and leads to the demo a
     await picture.scrollIntoViewIfNeeded();
     await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBe(720);
   }
-  await expect(page.locator('.path').getByRole('link', { name: 'Beispiel-PDF ansehen' })).toHaveAttribute('href', './native/beispiel-lernbericht.pdf');
+  await expect(page.locator('.path').getByRole('link', { name: 'Anderes Beispiel als PDF' })).toHaveAttribute('href', './native/beispiel-lernbericht.pdf');
   await page.locator('.path').getByRole('link', { name: 'Ganze Demo öffnen' }).click();
   await expect(page.locator('#capture-text')).toBeVisible();
 });

@@ -3,6 +3,12 @@ import { graphicsChip } from './graphics';
 
 const begin = (page: Page) => page.getByRole('button', { name: 'Halte deinen ersten Moment fest' }).click();
 const save = (page: Page) => page.locator('.phone-scene').getByRole('button', { name: 'Moment festhalten' });
+/** The page glides when something is scrolled into view, and a tap on a slow machine lands beside a button that still moves. */
+const tapSave = async (page: Page) => {
+  await expect(page.locator('.hero')).toHaveClass(/is-settled/);
+  await save(page).evaluate(button => button.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await save(page).click();
+};
 
 for (const chip of [true, false]) {
   test(`a note written in the hero lands in the journal ${chip ? 'of the 3D phone' : 'of the still phone'} and is not stored`, async ({ page }) => {
@@ -16,7 +22,7 @@ for (const chip of [true, false]) {
     await expect(save(page)).toBeDisabled();
     await page.getByLabel('DEINE NOTIZ').fill('Heute einen <b>Fehler</b> selbst gefunden.');
     await expect(page.getByRole('button', { name: 'Im Betrieb' })).toBeDisabled();
-    await save(page).click();
+    await tapSave(page);
     await expect(page.locator('.try-status')).toContainText('Dein Moment ist im Journal.');
     await expect(page.locator('.capture-card').first()).toContainText('Heute einen <b>Fehler</b> selbst gefunden.');
     await expect(page.locator('.capture-card')).toHaveCount(4);
@@ -56,7 +62,7 @@ test('the text beside the phone fits what the phone shows', async ({ page }) => 
   await expect(guide).toContainText('Was hast du heute gemacht?');
   // Whoever starts the next note right after saving stays with it.
   await page.getByLabel('DEINE NOTIZ').fill('Erste Notiz.');
-  await save(page).click();
+  await tapSave(page);
   await page.getByLabel('DEINE NOTIZ').fill('Gleich die nächste.');
   await page.waitForTimeout(800);
   await expect(guide).toContainText('Moment festhalten');
@@ -68,7 +74,7 @@ test('an example fills the note, and one can start over', async ({ page }) => {
   await begin(page);
   await page.getByRole('button', { name: 'Im ÜK' }).click();
   await expect(page.getByLabel('DEINE NOTIZ')).toHaveValue(/Netzwerkkabel/);
-  await save(page).click();
+  await tapSave(page);
   await expect(page.locator('.capture-card').first()).toContainText('Netzwerkkabel');
   await page.getByRole('button', { name: 'Noch einen Moment festhalten' }).click();
   await expect(page.getByLabel('DEINE NOTIZ')).toHaveValue('');

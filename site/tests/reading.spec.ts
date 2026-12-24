@@ -57,6 +57,14 @@ for (const slug of ['', 'walkthrough', 'native', 'release', 'privacy', 'support'
   });
 }
 
+test('no page scrolls sideways on the smallest screens', async ({ page }) => {
+  for (const width of [320, 360]) for (const slug of ['', 'walkthrough', 'native', 'release', 'privacy', 'support', '404']) {
+    await page.setViewportSize({ width, height: 640 });
+    await page.goto(`./${slug}`);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), `/${slug} at ${width}px`).toBeLessThanOrEqual(width);
+  }
+});
+
 test('the app in the hero can be read and tapped on all its tabs', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const width of [360, 390, 768, 1440]) {

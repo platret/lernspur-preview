@@ -59,6 +59,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
   .shell-nav{order:3;flex:1 0 100%;flex-wrap:wrap;margin:0 -9px 10px}
   .shell-header{flex-wrap:wrap}
 }
+/* The longest link is wider than half of the smallest screen. */
+@media(max-width:350px){.shell-footer nav{grid-template-columns:1fr}}
 @media(max-width:380px){.shell-header{gap:0 8px}.shell-brand{gap:9px}.shell-status::before{display:none}}
 @media(max-width:340px){.shell-status{display:none}.shell-menu{margin-left:auto}}
 @supports selector(:popover-open){@media(max-width:760px){

@@ -62,7 +62,8 @@ test('demo link, current gallery and honest Plus status remain available', async
     await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
   }
   await page.getByRole('link', { name: 'lernspur, zur Startseite' }).first().click();
-  await expect(page.getByRole('button', { name: 'Get the app – bald im App Store verfügbar' })).toBeDisabled();
+  await expect(page.locator('.store-availability')).toContainText('Noch nicht im App Store');
+  await expect(page.locator(':is(a, button) .store-badge')).toHaveCount(0);
   await page.getByRole('contentinfo').getByRole('link', { name: 'Demo', exact: true }).click();
   await expect(page.locator('#capture-text')).toBeVisible();
   await expect(page.locator('#save-capture')).toBeDisabled();

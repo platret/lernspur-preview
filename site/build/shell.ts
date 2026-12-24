@@ -12,7 +12,8 @@ import { origin, pages, shareImage, type Page } from './pages';
 
 const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>';
 const star = '<svg viewBox="0 0 80 80" fill="currentColor" aria-hidden="true"><path d="m40 0 8 28 26-15-15 27 21 8-28 7-12 25-8-28L6 67l15-27L0 32l28-7z"/></svg>';
-const appStore = '<div class="store-availability"><span>Get the app · bald verfügbar</span><button class="store-button" type="button" disabled aria-label="Get the app – bald im App Store verfügbar"><img src="/vendor/app-store-badge.svg" width="120" height="40" alt="Download on the App Store" /></button></div>';
+/* A picture and no button: there is nothing to press before the release. The words beside it say so, also to a screen reader. */
+const appStore = '<div class="store-availability"><img class="store-badge" src="/vendor/app-store-badge.svg" width="120" height="40" alt="" /><p><strong>Noch nicht im App Store</strong>Die Veröffentlichung wird vorbereitet.</p></div>';
 const mark = '<svg class="shell-mark" viewBox="0 0 100 100" width="36" height="36" aria-hidden="true"><rect width="100" height="100" rx="28" fill="#334f40"/><path d="M34 28v32q0 13 13 13h23" fill="none" stroke="#f7f5ed" stroke-width="9" stroke-linecap="round"/><circle cx="69" cy="33" r="6.5" fill="#ccde94"/></svg>';
 
 /* On a computer the name leads home and the footer to Datenschutz. In the phone menu every page has its own line. */

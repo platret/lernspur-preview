@@ -83,8 +83,14 @@
 .faq details>a{display:inline-flex;align-items:center;min-height:44px;margin:-14px 0 12px;font-size:1rem;font-weight:600;text-decoration-thickness:1px}
 @media(hover:hover){.faq summary:hover{color:var(--green)}.faq summary:hover>span{color:var(--green)}}
 
-/* The end */
+/* The end: what works today comes first, the store badge says in words that the app is not out. */
 .outro h2{letter-spacing:-.045em;line-height:1.02}
+.store-availability{display:flex;align-items:center;justify-content:center;gap:18px;width:fit-content;max-width:100%;margin:44px auto 0;text-align:left}
+.store-badge{flex:none;width:120px;height:40px}
+.store-availability p{font-size:var(--text-small);line-height:1.5;color:var(--muted)}
+.store-availability strong{display:block;font-weight:600;color:var(--ink)}
+.store-availability a{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+
 @media(max-width:1050px) and (min-width:761px){
   .hero h1{letter-spacing:-.045em}
   .floating-note,.module-chip{font-size:var(--text-small)}
@@ -124,4 +130,5 @@
 }
 @media(max-width:380px){
   .outro h2{font-size:58px}
+  .store-availability{gap:14px}
 }

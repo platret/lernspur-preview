@@ -26,13 +26,6 @@ html{scroll-padding-top:80px}a{text-decoration:none}button{font:inherit;color:in
 @media(max-width:380px){.hero h1{font-size:59px}.hero-pin{min-height:720px}.hero .eyebrow{font-size:7px}.phone-scene{width:150px;height:326px}.floating-note{left:-5%;bottom:13%}.story-card{min-height:640px}.story-copy h3{font-size:30px}.plan{padding:24px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.phone-model{will-change:auto}.story{height:auto!important}.story-pin{position:relative;height:auto;min-height:0}.story-viewport{overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;padding-bottom:12px}.story-track{transform:none!important;will-change:auto}.story-card{scroll-snap-align:center}.swipe-hint{display:flex;align-items:center;justify-content:space-between;margin:16px 7% 0;font-size:10px;color:#d2dfc8}}
 
-.store-availability{display:flex;flex-direction:column;align-items:center;gap:5px}
-.store-availability>span{font-size:8px;color:var(--muted);letter-spacing:.25px}
-.store-button{padding:0;border:0;background:none;display:block;border-radius:7px;opacity:1;cursor:default}
-.store-button>img{width:120px;height:40px}
-.outro .store-availability{margin-top:28px;gap:10px}
-.outro .store-availability>span{font-size:11px}
-.outro .store-button>img{width:150px;height:50px}
 @media(max-width:760px){
   .rear-glass{left:7px;right:7px;top:94px;bottom:9px}
   .rear-glass-face{border-radius:16px}.rear-glass-face svg{width:42px;height:42px}

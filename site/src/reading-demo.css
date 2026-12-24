@@ -75,7 +75,8 @@
 .capture-meta svg,.project svg{width:15px;height:15px}
 .capture-card p{font-size:1rem;line-height:1.5}
 /* A pasted address or a very long word breaks instead of widening the journal. */
-.capture-card p,.source-note p,.project,.report-card h3{overflow-wrap:anywhere}
+.capture-card p,.source-note p,.project,.report-card h3,.optional>span,.notice{overflow-wrap:anywhere}
+.optional>span{min-width:0}
 .chip{padding:4px 10px;font-size:var(--text-label);line-height:1.4}
 .empty{padding:32px 10px;font-size:1rem;line-height:1.55}
 .notice,.tour-tip{padding:12px 14px;font-size:var(--text-small);line-height:1.5}

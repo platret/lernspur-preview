@@ -1,4 +1,24 @@
-// walkthrough.html holds the page around the demo and what is shown until this script has run.
+/**
+ * The app as it runs in the browser. src/walkthrough.ts shows it as a page of its own,
+ * src/hero-app.ts puts it into the phone on the home page.
+ */
+export interface DemoOptions {
+  /** Where the demo is drawn. */
+  root: HTMLElement;
+  /** 'page': tour and phone, for the demo page. 'phone': only what is on the screen, for a phone that is already there. */
+  frame: 'page' | 'phone';
+  /** Keep entries in this browser. Without it they are gone when the page is closed. */
+  remember: boolean;
+  /** The note on the first screen has changed: whether it can be saved, and its text. */
+  onDraft?: (filled: boolean, text: string) => void;
+  /** A new moment is in the journal. */
+  onSaved?: () => void;
+}
+export interface Demo {
+  /** Puts a text into the note on the first screen. */
+  write(text: string): void;
+}
+
 type Tab = 'capture' | 'journal' | 'reports' | 'coverage';
 type Section = 'informieren' | 'planen' | 'entscheiden' | 'realisieren' | 'kontrollieren' | 'auswerten';
 interface Capture { id: string; createdAt: string; text: string; photoUri?: string; audioUri?: string; projectId?: string; competencyIds: string[] }
@@ -64,7 +84,7 @@ const localDate = (value = new Date()) => `${value.getFullYear()}-${String(value
 const dateLabel = (value: string, long = false) => new Date(value.length === 10 ? value + 'T12:00:00' : value).toLocaleDateString('de-CH', long ? { weekday: 'long', day: 'numeric', month: 'long' } : { day: '2-digit', month: '2-digit', year: 'numeric' });
 const blankCapture = (): Capture => ({ id: uid(), createdAt: new Date().toISOString(), text: '', competencyIds: [] });
 const blankSections = (): Record<Section, string> => ({ informieren: '', planen: '', entscheiden: '', realisieren: '', kontrollieren: '', auswerten: '' });
-const daysAgo = (days: number, hour = 14): string => { const date = new Date(); date.setDate(date.getDate() - days); date.setHours(hour, 25, 0, 0); return date.toISOString(); };
+const daysAgo = (days: number, hour = 14): string => { const date = new Date(); date.setDate(date.getDate() - days); date.setHours(hour, 25, 0, 0); return new Date(Math.min(date.getTime(), Date.now() - 60000)).toISOString(); };
 const newReport = (): Report => ({ id: uid(), title: '', authorName: '', dateFrom: localDate(new Date(daysAgo(7))), dateTo: localDate(), competencyIds: [], sections: blankSections(), captureIds: [], createdAt: new Date().toISOString() });
 function seed(): Journal {
   return {
@@ -91,7 +111,7 @@ function load(): Journal {
   } catch { storageWarning = 'Der Browser-Speicher ist nicht verfügbar oder enthält ungültige Vorschau-Daten. Änderungen können möglicherweise nicht erhalten bleiben.'; return seed(); }
 }
 let storageWarning = '';
-let state = load();
+let state: Journal;
 let tab: Tab = 'capture';
 let sheet: Sheet = null;
 let detail: Capture | null = null;
@@ -104,22 +124,28 @@ let recording = false;
 let mediaBusy = false;
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 let toastMessage = '';
-const root = document.querySelector<HTMLDivElement>('#app')!;
+let options: DemoOptions;
+let root: HTMLElement;
+/** The home page keeps the phone's styles to itself in a shadow root, so elements are looked up from here. */
+let scope: Document | ShadowRoot;
+let openSheet: Sheet = null;
+let sheetOpener: string | null = null;
 
 function persist(): boolean {
+  if (!options.remember) return true;
   try { localStorage.setItem(storageKey, JSON.stringify(state)); return true; }
   catch { toast('Der Browser-Speicher ist voll oder gesperrt. Bitte entferne einen Anhang. Deine Eingabe bleibt geöffnet.'); return false; }
 }
 function toast(message: string) {
   toastMessage = message;
   mountToast();
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => { toastMessage = ''; document.querySelector('.toast')?.remove(); }, 4500);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { toastMessage = ''; scope.querySelector('.toast')?.remove(); }, 4500);
 }
 function mountToast() {
-  document.querySelector('.toast')?.remove();
+  scope.querySelector('.toast')?.remove();
   const toast = document.createElement('div');
   toast.className = 'toast'; toast.setAttribute('role', 'status'); toast.textContent = toastMessage;
-  document.querySelector('.phone')?.append(toast);
+  scope.querySelector('.phone')?.append(toast);
 }
 const competencyLabel = (id: string) => competencies.find(c => c.id === id);
 const projectName = (id?: string) => state.projects.find(p => p.id === id)?.name;
@@ -179,7 +205,7 @@ function reportPage(report: Report): string {
   <button class="secondary" data-action="sources">${icon('journal')}${report.captureIds.length} ausgewählte Einträge ${icon('up')}</button>
   ${sections.map((s, i) => `<section class="iperka-section"><label class="iperka-title" for="section-${s.id}"><span>0${i + 1}</span>${s.title}</label><p>${s.prompt}</p><textarea id="section-${s.id}" class="text-input" placeholder="Deine Gedanken …">${escape(report.sections[s.id])}</textarea></section>`).join('')}
   <button class="primary" id="export-report" data-action="export" ${ready(report) ? '' : 'disabled'}>${icon('share')}Als PDF exportieren</button>
-  <p class="notice">Für das fertige PDF: Titel, Name, mindestens eine Kompetenz und alle sechs Abschnitte ausfüllen. In dieser Webvorschau öffnet sich der Druckdialog.</p><p class="saved-caption">Änderungen werden in diesem Browser gespeichert.</p><button class="danger-button" data-action="delete-report">Bericht löschen</button>`}`;
+  <p class="notice">Für das fertige PDF: Titel, Name, mindestens eine Kompetenz und alle sechs Abschnitte ausfüllen. In dieser Webvorschau öffnet sich der Druckdialog.</p>${options.remember ? '<p class="saved-caption">Änderungen werden in diesem Browser gespeichert.</p>' : ''}<button class="danger-button" data-action="delete-report">Bericht löschen</button>`}`;
 }
 function coveragePage(): string {
   const count = (id: string) => state.captures.filter(c => c.competencyIds.includes(id)).length;
@@ -215,23 +241,37 @@ function sheetBody(): string {
 function modal(): string {
   if (!sheet) return '';
   const titles: Record<Exclude<Sheet, null>, string> = { tags: 'Zuordnen', filter: 'Journal filtern', detail: 'Dein Moment', 'report-tags': 'Kompetenzen', sources: 'Deine Quellen', help: 'Entdecke Lernspur.', reset: 'Neu anfangen?' };
-  return `<div class="modal-shade"><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1"><header><h2 id="sheet-title">${titles[sheet]}</h2><button data-action="close-sheet">${sheet === 'detail' ? 'Speichern' : sheet === 'filter' ? 'Anwenden' : 'Fertig'}</button></header>${sheetBody()}</section></div>`;
+  return `<div class="modal-shade"><section class="sheet" role="dialog" ${options.frame === 'page' ? 'aria-modal="true"' : ''} aria-labelledby="sheet-title" tabindex="-1"><header><h2 id="sheet-title">${titles[sheet]}</h2><button data-action="close-sheet">${sheet === 'detail' ? 'Speichern' : sheet === 'filter' ? 'Anwenden' : 'Fertig'}</button></header>${sheetBody()}</section></div>`;
 }
-function render(resetScroll = false) {
-  const oldScroll = resetScroll ? 0 : document.querySelector('.phone-content')?.scrollTop ?? 0;
-  const oldSheetScroll = document.querySelector('.sheet')?.scrollTop ?? 0;
-  const focusId = (document.activeElement as HTMLElement | null)?.id;
-  root.innerHTML = `<div class="layout"><aside class="intro"><div class="eyebrow">Für deinen Weg durch die Lehre</div><h1>Lernen passiert.<br/><em>Halte es fest.</em></h1><p class="intro-copy">Der gelöste Fehler. Das erste Code-Review. Der kleine Aha-Moment. Aus deinem Arbeitsalltag wird ein Lernjournal — ganz nebenbei.</p><span class="pill">${icon('leaf')}Kleine Momente. Sichtbarer Fortschritt.</span>
-  <nav class="tour" aria-label="Interaktive Tour"><div class="tour-heading"><span>ENTDECKE LERNSPUR</span><button data-action="help">So funktioniert’s</button></div>${steps.map((step, i) => `<button class="tour-step ${tab === step.tab ? 'active' : ''}" data-tab="${step.tab}" ${tab === step.tab ? 'aria-current="step"' : ''}><span class="tour-number">0${i + 1}</span><span><span class="step-title">${step.title}</span><span class="step-detail" style="display:block">${step.detail}</span></span>${tab === step.tab ? icon('arrow') : ''}</button>`).join('')}</nav><div class="privacy-note">${icon('lock')}Ohne Konto. Ohne Cloud. Einfach dein Journal.</div></aside>
-  <div class="phone-column"><div class="phone"><div class="mobile-preview"><span>Interaktive Vorschau · Lernspur</span><button data-action="help">Entdecken ${icon('arrow')}</button></div>
-  <div class="statusbar" aria-hidden="true"><span>9:41</span><div class="island"></div><span class="status-icons">${icon('signal')}${icon('wifi')}${icon('battery')}</span></div>
+/** Finds the same control again after the screen has been drawn anew. */
+function controlKey(element: Element | null): string | null {
+  if (!(element instanceof HTMLElement)) return null;
+  if (element.id) return `#${CSS.escape(element.id)}`;
+  const { tab: tabName, action, id } = element.dataset;
+  if (tabName) return `${element.closest('.tabbar') ? '.tabbar' : '.tour'} [data-tab="${tabName}"]`;
+  return action ? `[data-action="${action}"]${id ? `[data-id="${CSS.escape(id)}"]` : ''}` : null;
+}
+function phone(): string {
+  return `<div class="statusbar" aria-hidden="true"><span>9:41</span><div class="island"></div><span class="status-icons">${icon('signal')}${icon('wifi')}${icon('battery')}</span></div>
   <div class="phone-content" ${sheet ? 'inert' : ''}>${tab === 'capture' ? capturePage() : tab === 'journal' ? journalPage() : tab === 'reports' ? reportsPage() : coveragePage()}</div>
   ${tab === 'capture' ? `<div class="save-area" ${sheet ? 'inert' : ''}><button class="primary" id="save-capture" data-action="save" ${(!hasContent(state.draft) && !recording) || mediaBusy ? 'disabled' : ''}>${icon(saved ? 'check' : 'plus')}<span>${saved ? 'Im Journal gespeichert' : 'Moment festhalten'}</span>${icon('arrow', 'end')}</button><small>Automatisch datiert. Ganz ohne Pflichtfelder.</small></div>` : ''}
-  <nav class="tabbar" aria-label="App-Navigation" ${sheet ? 'inert' : ''}>${steps.map(step => `<button class="tab ${tab === step.tab ? 'active' : ''}" data-tab="${step.tab}" ${tab === step.tab ? 'aria-current="page"' : ''}>${icon(step.icon)}<span>${({ capture: 'Festhalten', journal: 'Journal', reports: 'Berichte', coverage: 'Kompetenzen' })[step.tab]}</span></button>`).join('')}</nav>${modal()}</div><div class="phone-caption">${icon('phone')}Alles anklickbar. Probier’s aus.</div></div></div>`;
-  const scroll = document.querySelector('.phone-content'); if (scroll) scroll.scrollTop = oldScroll;
-  const sheetElement = document.querySelector<HTMLElement>('.sheet');
+  <nav class="tabbar" aria-label="App-Navigation" ${sheet ? 'inert' : ''}>${steps.map(step => `<button class="tab ${tab === step.tab ? 'active' : ''}" data-tab="${step.tab}" ${tab === step.tab ? 'aria-current="page"' : ''}>${icon(step.icon)}<span>${({ capture: 'Festhalten', journal: 'Journal', reports: 'Berichte', coverage: 'Kompetenzen' })[step.tab]}</span></button>`).join('')}</nav>${modal()}`;
+}
+function render(resetScroll = false) {
+  const oldScroll = resetScroll ? 0 : scope.querySelector('.phone-content')?.scrollTop ?? 0;
+  const oldSheetScroll = scope.querySelector('.sheet')?.scrollTop ?? 0;
+  const focused = controlKey(scope.activeElement);
+  if (sheet && !openSheet) { sheetOpener = focused; toastMessage = ''; }
+  const focusNext = !sheet && openSheet ? sheetOpener : focused;
+  openSheet = sheet;
+  root.innerHTML = options.frame === 'phone' ? `<div class="phone in-hero">${phone()}</div>` : `<div class="layout"><aside class="intro"><div class="eyebrow">Für deinen Weg durch die Lehre</div><h1>Lernen passiert.<br/><em>Halte es fest.</em></h1><p class="intro-copy">Der gelöste Fehler. Das erste Code-Review. Der kleine Aha-Moment. Aus deinem Arbeitsalltag wird ein Lernjournal — ganz nebenbei.</p><span class="pill">${icon('leaf')}Kleine Momente. Sichtbarer Fortschritt.</span>
+  <nav class="tour" aria-label="Interaktive Tour"><div class="tour-heading"><span>ENTDECKE LERNSPUR</span><button data-action="help">So funktioniert’s</button></div>${steps.map((step, i) => `<button class="tour-step ${tab === step.tab ? 'active' : ''}" data-tab="${step.tab}" ${tab === step.tab ? 'aria-current="step"' : ''}><span class="tour-number">0${i + 1}</span><span><span class="step-title">${step.title}</span><span class="step-detail" style="display:block">${step.detail}</span></span>${tab === step.tab ? icon('arrow') : ''}</button>`).join('')}</nav><div class="privacy-note">${icon('lock')}Ohne Konto. Ohne Cloud. Einfach dein Journal.</div></aside>
+  <div class="phone-column"><div class="phone"><div class="mobile-preview"><span>Interaktive Vorschau · Lernspur</span><button data-action="help">Entdecken ${icon('arrow')}</button></div>
+  ${phone()}</div><div class="phone-caption">${icon('phone')}Alles anklickbar. Probier’s aus.</div></div></div>`;
+  const scroll = scope.querySelector('.phone-content'); if (scroll) scroll.scrollTop = oldScroll;
+  const sheetElement = scope.querySelector<HTMLElement>('.sheet');
   if (sheetElement) { sheetElement.scrollTop = oldSheetScroll; sheetElement.focus({ preventScroll: true }); }
-  if (focusId) document.getElementById(focusId)?.focus({ preventScroll: true });
+  if (focusNext) scope.querySelector<HTMLElement>(focusNext)?.focus({ preventScroll: true });
   if (toastMessage) mountToast();
 }
 function saveReport(): boolean {
@@ -246,12 +286,12 @@ function reconcileSources() {
   activeReport.captureIds = activeReport.captureIds.filter(id => matching.has(id));
 }
 function updateSaveButton() {
-  const button = document.querySelector<HTMLButtonElement>('#save-capture');
+  const button = scope.querySelector<HTMLButtonElement>('#save-capture');
   if (button) {
     button.disabled = (!hasContent(state.draft) && !recording) || mediaBusy;
     button.innerHTML = `${icon('plus')}<span>Moment festhalten</span>${icon('arrow', 'end')}`;
   }
-  const exportButton = document.querySelector<HTMLButtonElement>('#export-report');
+  const exportButton = scope.querySelector<HTMLButtonElement>('#export-report');
   if (exportButton && activeReport) exportButton.disabled = !ready(activeReport);
 }
 function closeSheet(): boolean {
@@ -275,7 +315,24 @@ async function saveCapture() {
   const oldDraft = state.draft;
   state.captures.unshift(capture); state.draft = blankCapture();
   if (!persist()) { state.captures.shift(); state.draft = oldDraft; return; }
-  saved = true; (document.activeElement as HTMLElement)?.blur(); render(); toast('Dein Moment ist im Journal.');
+  saved = true; (scope.activeElement as HTMLElement)?.blur(); render(); toast('Dein Moment ist im Journal.');
+  if (options.frame === 'phone') window.setTimeout(() => landInJournal(capture.id), 550);
+}
+/** On the home page the journal opens by itself: the note keeps its place on the screen and settles as the first entry. */
+function landInJournal(id: string) {
+  options.onSaved?.();
+  if (tab !== 'capture' || sheet || hasContent(state.draft)) return;
+  const from = scope.querySelector('.note-card')?.getBoundingClientRect().top ?? 0;
+  tab = 'journal'; filter = { competency: '', project: '', from: '', to: '' }; saved = false; render(true);
+  const card = scope.querySelector<HTMLElement>(`.capture-card[data-id="${CSS.escape(id)}"]`);
+  if (!card) return;
+  card.focus({ preventScroll: true });
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const distance = from - card.getBoundingClientRect().top;
+  card.animate([{ transform: `translateY(${distance}px)`, backgroundColor: '#e5eadb' }, { transform: 'none', backgroundColor: '#e5eadb', offset: .45 }, { transform: 'none' }], { duration: 1200, easing: 'cubic-bezier(.2,.9,.25,1)' });
+  scope.querySelectorAll('.phone-content > :not(.day-label:first-of-type)').forEach(element => {
+    if (element !== card) element.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
+  });
 }
 function fileData(file: Blob): Promise<string> {
   return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('Datei nicht lesbar')); reader.onerror = () => reject(new Error('Datei nicht lesbar')); reader.readAsDataURL(file); });
@@ -335,117 +392,133 @@ function exportPDF(report: Report) {
   document.body.append(print); window.print();
 }
 
-root.addEventListener('click', event => {
-  const target = (event.target as HTMLElement).closest<HTMLElement>('[data-action], [data-tab]');
-  if (!target) return;
-  const newTab = target.dataset.tab as Tab | undefined;
-  if (newTab) {
-    void (async () => { if (recording) await stopRecording(); if (activeReport && !saveReport()) return; tab = newTab; activeReport = null; reportSetup = false; detail = null; sheet = null; render(true); })(); return;
-  }
-  const action = target.dataset.action;
-  const id = target.dataset.id;
-  switch (action) {
-    case 'save': void saveCapture(); break;
-    case 'tags': sheet = 'tags'; render(); break;
-    case 'help': sheet = 'help'; render(); break;
-    case 'filter': sheet = 'filter'; render(); break;
-    case 'close-sheet': closeSheet(); break;
-    case 'clear-filter': filter = { competency: '', project: '', from: '', to: '' }; sheet = null; render(true); break;
-    case 'detail': detail = structuredClone(state.captures.find(c => c.id === id) ?? null); sheet = 'detail'; render(); break;
-    case 'cancel-detail': detail = null; sheet = null; render(); break;
-    case 'coverage-filter': filter = { competency: id ?? '', project: '', from: '', to: '' }; tab = 'journal'; render(true); break;
-    case 'example': tab = 'capture'; state.draft.text = 'Heute zum ersten Mal einen Pull Request reviewed. Dabei einen Randfall gefunden, den unsere Tests noch nicht abdecken.'; sheet = null; persist(); render(true); document.querySelector<HTMLTextAreaElement>('#capture-text')?.focus(); break;
-    case 'reset': sheet = 'reset'; render(); break;
-    case 'confirm-reset': { const previous = state; state = seed(); if (!persist()) { state = previous; break; } activeReport = null; detail = null; filter = { competency: '', project: '', from: '', to: '' }; tab = 'capture'; sheet = null; saved = false; render(true); break; }
-    case 'remove-photo': delete state.draft.photoUri; persist(); render(); break;
-    case 'remove-audio': delete state.draft.audioUri; persist(); render(); break;
-    case 'record': if (recording) void stopRecording().then(() => render()); else void startRecording(); break;
-    case 'add-project': {
-      const input = document.querySelector<HTMLInputElement>('#new-project'); const name = input?.value.trim(); if (!name) return;
-      let project = state.projects.find(p => p.name.toLocaleLowerCase('de-CH') === name.toLocaleLowerCase('de-CH'));
-      if (!project) { project = { id: uid(), name }; state.projects.push(project); }
-      (detail ?? state.draft).projectId = project.id; persist(); render(); break;
+function listen() {
+  root.addEventListener('click', event => {
+    const target = (event.target as HTMLElement).closest<HTMLElement>('[data-action], [data-tab]');
+    if (!target) return;
+    const newTab = target.dataset.tab as Tab | undefined;
+    if (newTab) {
+      void (async () => { if (recording) await stopRecording(); if (activeReport && !saveReport()) return; tab = newTab; activeReport = null; reportSetup = false; detail = null; sheet = null; render(true); })(); return;
     }
-    case 'delete-capture': {
-      if (!detail || !window.confirm('Diesen Eintrag mit allen Anhängen endgültig löschen?')) return;
-      const old = structuredClone(state); const captureId = detail.id;
-      state.captures = state.captures.filter(c => c.id !== captureId);
-      state.reports.forEach(r => { r.captureIds = r.captureIds.filter(id => id !== captureId); });
-      if (!persist()) { state = old; return; } detail = null; sheet = null; render(); break;
+    const action = target.dataset.action;
+    const id = target.dataset.id;
+    switch (action) {
+      case 'save': void saveCapture(); break;
+      case 'tags': sheet = 'tags'; render(); break;
+      case 'help': sheet = 'help'; render(); break;
+      case 'filter': sheet = 'filter'; render(); break;
+      case 'close-sheet': closeSheet(); break;
+      case 'clear-filter': filter = { competency: '', project: '', from: '', to: '' }; sheet = null; render(true); break;
+      case 'detail': detail = structuredClone(state.captures.find(c => c.id === id) ?? null); sheet = 'detail'; render(); break;
+      case 'cancel-detail': detail = null; sheet = null; render(); break;
+      case 'coverage-filter': filter = { competency: id ?? '', project: '', from: '', to: '' }; tab = 'journal'; render(true); break;
+      case 'example': tab = 'capture'; state.draft.text = 'Heute zum ersten Mal einen Pull Request reviewed. Dabei einen Randfall gefunden, den unsere Tests noch nicht abdecken.'; sheet = null; persist(); render(true); scope.querySelector<HTMLTextAreaElement>('#capture-text')?.focus(); break;
+      case 'reset': sheet = 'reset'; render(); break;
+      case 'confirm-reset': { const previous = state; state = seed(); if (!persist()) { state = previous; break; } activeReport = null; detail = null; filter = { competency: '', project: '', from: '', to: '' }; tab = 'capture'; sheet = null; saved = false; render(true); break; }
+      case 'remove-photo': delete state.draft.photoUri; persist(); render(); break;
+      case 'remove-audio': delete state.draft.audioUri; persist(); render(); break;
+      case 'record': if (recording) void stopRecording().then(() => render()); else void startRecording(); break;
+      case 'add-project': {
+        const input = scope.querySelector<HTMLInputElement>('#new-project'); const name = input?.value.trim(); if (!name) return;
+        let project = state.projects.find(p => p.name.toLocaleLowerCase('de-CH') === name.toLocaleLowerCase('de-CH'));
+        if (!project) { project = { id: uid(), name }; state.projects.push(project); }
+        (detail ?? state.draft).projectId = project.id; persist(); render(); break;
+      }
+      case 'delete-capture': {
+        if (!detail || !window.confirm('Diesen Eintrag mit allen Anhängen endgültig löschen?')) return;
+        const old = structuredClone(state); const captureId = detail.id;
+        state.captures = state.captures.filter(c => c.id !== captureId);
+        state.reports.forEach(r => { r.captureIds = r.captureIds.filter(id => id !== captureId); });
+        if (!persist()) { state = old; return; } detail = null; sheet = null; render(); break;
+      }
+      case 'new-report': activeReport = newReport(); reportSetup = true; render(true); break;
+      case 'create-report': {
+        if (!activeReport || !activeReport.competencyIds.length || activeReport.dateFrom > activeReport.dateTo) return;
+        activeReport.title = activeReport.title.trim() || 'Mein Lernbericht'; activeReport.captureIds = reportCaptures(activeReport).map(c => c.id); reportSetup = false;
+        if (saveReport()) render(true); else reportSetup = true;
+        break;
+      }
+      case 'open-report': activeReport = structuredClone(state.reports.find(r => r.id === id) ?? null); reportSetup = false; render(true); break;
+      case 'report-back': if (!saveReport()) return; activeReport = null; reportSetup = false; render(true); break;
+      case 'report-tags': sheet = 'report-tags'; render(); break;
+      case 'sources': sheet = 'sources'; render(); break;
+      case 'insert-source': {
+        const capture = state.captures.find(c => c.id === id); const selected = scope.querySelector<HTMLSelectElement>(`#source-section-${id}`)?.value as Section | undefined;
+        if (!capture || !activeReport || !selected) return;
+        activeReport.sections[selected] += (activeReport.sections[selected] ? '\n\n' : '') + capture.text;
+        if (!activeReport.captureIds.includes(capture.id)) activeReport.captureIds.push(capture.id);
+        saveReport(); render(); toast(`Text in «${sections.find(s => s.id === selected)?.title}» übernommen.`); break;
+      }
+      case 'export': if (activeReport) exportPDF(activeReport); break;
+      case 'delete-report': {
+        if (!activeReport || !window.confirm('Diesen Bericht löschen? Die Journaleinträge bleiben erhalten.')) return;
+        const old = state.reports; state.reports = state.reports.filter(r => r.id !== activeReport?.id);
+        if (!persist()) { state.reports = old; return; } activeReport = null; render(true); break;
+      }
     }
-    case 'new-report': activeReport = newReport(); reportSetup = true; render(true); break;
-    case 'create-report': {
-      if (!activeReport || !activeReport.competencyIds.length || activeReport.dateFrom > activeReport.dateTo) return;
-      activeReport.title = activeReport.title.trim() || 'Mein Lernbericht'; activeReport.captureIds = reportCaptures(activeReport).map(c => c.id); reportSetup = false;
-      if (saveReport()) render(true); else reportSetup = true;
-      break;
-    }
-    case 'open-report': activeReport = structuredClone(state.reports.find(r => r.id === id) ?? null); reportSetup = false; render(true); break;
-    case 'report-back': if (!saveReport()) return; activeReport = null; reportSetup = false; render(true); break;
-    case 'report-tags': sheet = 'report-tags'; render(); break;
-    case 'sources': sheet = 'sources'; render(); break;
-    case 'insert-source': {
-      const capture = state.captures.find(c => c.id === id); const selected = document.querySelector<HTMLSelectElement>(`#source-section-${id}`)?.value as Section | undefined;
-      if (!capture || !activeReport || !selected) return;
-      activeReport.sections[selected] += (activeReport.sections[selected] ? '\n\n' : '') + capture.text;
-      if (!activeReport.captureIds.includes(capture.id)) activeReport.captureIds.push(capture.id);
-      saveReport(); render(); toast(`Text in «${sections.find(s => s.id === selected)?.title}» übernommen.`); break;
-    }
-    case 'export': if (activeReport) exportPDF(activeReport); break;
-    case 'delete-report': {
-      if (!activeReport || !window.confirm('Diesen Bericht löschen? Die Journaleinträge bleiben erhalten.')) return;
-      const old = state.reports; state.reports = state.reports.filter(r => r.id !== activeReport?.id);
-      if (!persist()) { state.reports = old; return; } activeReport = null; render(true); break;
-    }
-  }
-});
+  });
 
-root.addEventListener('input', event => {
-  const input = event.target as HTMLInputElement | HTMLTextAreaElement;
-  if (input.id === 'capture-text') { state.draft.text = input.value; saved = false; persist(); updateSaveButton(); }
-  if (input.id === 'detail-text' && detail) detail.text = input.value;
-  if (activeReport) {
-    if (input.id === 'report-title') activeReport.title = input.value;
-    else if (input.id === 'report-author') activeReport.authorName = input.value;
-    else if (input.id.startsWith('section-')) { const section = input.id.slice(8) as Section; if (sections.some(s => s.id === section)) activeReport.sections[section] = input.value; }
-    else return;
-    saveReport(); updateSaveButton();
-  }
-});
-root.addEventListener('change', event => {
-  const input = event.target as HTMLInputElement | HTMLSelectElement;
-  if (input.id === 'photo-input' && input instanceof HTMLInputElement && input.files?.[0]) { void importPhoto(input.files[0]); return; }
-  if (input.dataset.competency && input instanceof HTMLInputElement) {
-    const target = sheet === 'report-tags' ? activeReport : detail ?? state.draft;
-    if (target) { const id = input.dataset.competency; target.competencyIds = input.checked ? [...new Set([...target.competencyIds, id])] : target.competencyIds.filter(value => value !== id); }
-    if (sheet === 'report-tags') { reconcileSources(); saveReport(); } else if (!detail) persist();
-  }
-  if (input.id === 'tag-project') { (detail ?? state.draft).projectId = input.value || undefined; if (!detail) persist(); }
-  if (input.id.startsWith('filter-')) {
-    const key = input.id.slice(7) as keyof Filters; filter[key] = input.value;
-    if (filter.from && filter.to && filter.to < filter.from) filter.to = filter.from;
-    render();
-  }
-  if (activeReport) {
-    if (input.id === 'report-from') { activeReport.dateFrom = input.value; if (activeReport.dateTo < input.value) activeReport.dateTo = input.value; }
-    else if (input.id === 'report-to') activeReport.dateTo = input.value;
-    else if (input.id === 'report-competency') activeReport.competencyIds = input.value ? [input.value] : [];
-    else if (input.dataset.source && input instanceof HTMLInputElement) {
-      const id = input.dataset.source; activeReport.captureIds = input.checked ? [...new Set([...activeReport.captureIds, id])] : activeReport.captureIds.filter(value => value !== id);
-    } else return;
-    reconcileSources(); saveReport(); render();
-  }
-});
-document.addEventListener('keydown', event => {
-  if (!sheet) return;
-  if (event.key === 'Escape') { event.preventDefault(); if (sheet === 'detail') { detail = null; sheet = null; render(); } else closeSheet(); }
-  if (event.key === 'Tab') {
-    const elements = [...document.querySelectorAll<HTMLElement>('.sheet button, .sheet input, .sheet textarea, .sheet select, .sheet a')].filter(el => !el.hasAttribute('disabled'));
-    const first = elements[0], last = elements.at(-1);
-    if (event.shiftKey && (document.activeElement === first || document.activeElement?.classList.contains('sheet'))) { event.preventDefault(); last?.focus(); }
-    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
-  }
-});
-document.addEventListener('visibilitychange', () => { if (document.hidden && recording) void stopRecording().then(() => render()); });
-render();
-if (storageWarning) toast(storageWarning);
+  root.addEventListener('input', event => {
+    const input = event.target as HTMLInputElement | HTMLTextAreaElement;
+    if (input.id === 'capture-text') { state.draft.text = input.value; saved = false; persist(); updateSaveButton(); options.onDraft?.(hasContent(state.draft), state.draft.text); }
+    if (input.id === 'detail-text' && detail) detail.text = input.value;
+    if (activeReport) {
+      if (input.id === 'report-title') activeReport.title = input.value;
+      else if (input.id === 'report-author') activeReport.authorName = input.value;
+      else if (input.id.startsWith('section-')) { const section = input.id.slice(8) as Section; if (sections.some(s => s.id === section)) activeReport.sections[section] = input.value; }
+      else return;
+      saveReport(); updateSaveButton();
+    }
+  });
+  root.addEventListener('change', event => {
+    const input = event.target as HTMLInputElement | HTMLSelectElement;
+    if (input.id === 'photo-input' && input instanceof HTMLInputElement && input.files?.[0]) { void importPhoto(input.files[0]); return; }
+    if (input.dataset.competency && input instanceof HTMLInputElement) {
+      const target = sheet === 'report-tags' ? activeReport : detail ?? state.draft;
+      if (target) { const id = input.dataset.competency; target.competencyIds = input.checked ? [...new Set([...target.competencyIds, id])] : target.competencyIds.filter(value => value !== id); }
+      if (sheet === 'report-tags') { reconcileSources(); saveReport(); } else if (!detail) persist();
+    }
+    if (input.id === 'tag-project') { (detail ?? state.draft).projectId = input.value || undefined; if (!detail) persist(); }
+    if (input.id.startsWith('filter-')) {
+      const key = input.id.slice(7) as keyof Filters; filter[key] = input.value;
+      if (filter.from && filter.to && filter.to < filter.from) filter.to = filter.from;
+      render();
+    }
+    if (activeReport) {
+      if (input.id === 'report-from') { activeReport.dateFrom = input.value; if (activeReport.dateTo < input.value) activeReport.dateTo = input.value; }
+      else if (input.id === 'report-to') activeReport.dateTo = input.value;
+      else if (input.id === 'report-competency') activeReport.competencyIds = input.value ? [input.value] : [];
+      else if (input.dataset.source && input instanceof HTMLInputElement) {
+        const id = input.dataset.source; activeReport.captureIds = input.checked ? [...new Set([...activeReport.captureIds, id])] : activeReport.captureIds.filter(value => value !== id);
+      } else return;
+      reconcileSources(); saveReport(); render();
+    }
+  });
+  document.addEventListener('keydown', event => {
+    if (!sheet || !scope.activeElement) return;
+    if (event.key === 'Escape') { event.preventDefault(); if (sheet === 'detail') { detail = null; sheet = null; render(); } else closeSheet(); }
+    if (event.key === 'Tab' && options.frame === 'page') {
+      const elements = [...scope.querySelectorAll<HTMLElement>('.sheet button, .sheet input, .sheet textarea, .sheet select, .sheet a')].filter(el => !el.hasAttribute('disabled'));
+      const first = elements[0], last = elements.at(-1);
+      if (event.shiftKey && (scope.activeElement === first || scope.activeElement?.classList.contains('sheet'))) { event.preventDefault(); last?.focus(); }
+      else if (!event.shiftKey && scope.activeElement === last) { event.preventDefault(); first?.focus(); }
+    }
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && recording) void stopRecording().then(() => render()); });
+}
+
+export function startDemo(settings: DemoOptions): Demo {
+  options = settings;
+  root = settings.root;
+  scope = root.getRootNode() as Document | ShadowRoot;
+  state = options.remember ? load() : seed();
+  listen();
+  render();
+  if (storageWarning) toast(storageWarning);
+  return {
+    write(text) {
+      tab = 'capture'; sheet = null; detail = null; activeReport = null; reportSetup = false; saved = false;
+      state.draft.text = text; persist(); render(true); options.onDraft?.(hasContent(state.draft), state.draft.text);
+    },
+  };
+}

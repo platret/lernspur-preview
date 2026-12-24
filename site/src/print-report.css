@@ -1,0 +1,13 @@
+/* A finished report prints alone, without the page around it. */
+#print-report{display:none}
+@media print{
+  body:has(>#print-report)>*:not(#print-report){display:none!important}
+  #print-report{display:block!important;color:#17291f;font-family:Georgia,serif}
+  #print-report h1{font-size:30px;letter-spacing:0}
+  #print-report h2{font-size:19px;break-after:avoid}
+  #print-report section{margin:25px 0}
+  #print-report p{white-space:pre-wrap;font-size:12px;line-height:1.7}
+  #print-report .signature{margin-top:60px;break-inside:avoid}
+  #print-report small{font-family:sans-serif;font-size:9px}
+  @page{size:A4;margin:20mm}
+}

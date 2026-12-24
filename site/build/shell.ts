@@ -34,6 +34,12 @@ const footerLinks = [
   { slug: 'support', label: 'Hilfe & Kontakt' },
   { slug: 'privacy', label: 'Datenschutz' },
 ];
+/* The same order, icons and links stand on the sites of these apps. The icons bring their own corners. The soft hyphen shows only where the long word has no room, as on a tablet. */
+const otherApps = [
+  { name: 'Tabbit', icon: 'tabbit', url: 'https://tabbit.alexplatret.com/', line: 'KI-Autovervoll\u00ADständigung für deinen ganzen Mac.' },
+  { name: 'Side Eye', icon: 'side-eye', url: 'https://side-eye.alexplatret.com/', line: 'Dreizehn Werkzeuge am Rand deines Macs.' },
+  { name: 'Backstage', icon: 'backstage', url: 'https://backstage.alexplatret.com/', line: 'Ein versteckter zweiter Benutzer auf deinem Mac, für KI.' },
+];
 
 const text = (value: string) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const address = (page: Page) => `${origin}/${page.slug}`;
@@ -93,10 +99,22 @@ function header(page: Page): string {
     </header>`;
 }
 
+/* The 404 page has to stand on its own at any depth, so it goes without the icons and this row. The role keeps the list a list in Safari, which drops it with the bullets. */
+function more(page: Page): string {
+  if (missing(page)) return '';
+  const entry = (app: (typeof otherApps)[number]) =>
+    `<li><a href="${app.url}" hreflang="en"><img src="/more/${app.icon}.webp" width="40" height="40" alt="" loading="lazy" decoding="async" /><strong>${text(app.name)}</strong> <span>${text(app.line)}</span></a></li>`;
+  return `
+      <section class="shell-more" aria-labelledby="more-title">
+        <h2 id="more-title">Mehr von Alex</h2>
+        <ul role="list">${otherApps.map(entry).join('')}</ul>
+      </section>`;
+}
+
 function footer(page: Page): string {
   return `<footer class="shell-footer">
       <div><a class="shell-brand" href="${page.slug === '' ? '#' : link(page, '')}" aria-label="lernspur, ${page.slug === '' ? 'nach oben' : 'zur Startseite'}">${mark}<span>lernspur</span></a><p>Für deinen Lernweg. In deinem Tempo.</p></div>
-      <nav aria-label="Weitere Seiten">${footerLinks.map(anchor(page)).join('')}<a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Nutzungsbedingungen</a><a href="https://github.com/platret/lernspur-preview">GitHub</a></nav>
+      <nav aria-label="Weitere Seiten">${footerLinks.map(anchor(page)).join('')}<a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Nutzungsbedingungen</a><a href="https://github.com/platret/lernspur-preview">GitHub</a></nav>${more(page)}
       <p>© 2026 · Gemacht von <a href="https://alexplatret.com">Alex</a></p>
     </footer>`;
 }

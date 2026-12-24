@@ -42,6 +42,17 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
 .shell-footer>p{grid-column:2;text-align:right}
 .shell-footer>p a{color:#243d32;font-weight:600;text-decoration:underline;text-underline-offset:4px;display:inline-block;padding:10px 8px;margin:0 -8px}
 
+/* The maker's other apps. Each entry is one link that reaches 6px past what is seen, so two of them never touch. On hover only the name changes. */
+.shell-more{grid-column:1/-1;margin:14px 0 6px;padding-top:26px;border-top:1px solid #294c3d15}
+.shell-more h2{margin:0 0 16px;font:600 var(--text-small)/1.4 'Avenir Next','Trebuchet MS',sans-serif;letter-spacing:0;color:#243d32}
+.shell-more ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 24px;margin:0;padding:0;list-style:none}
+.shell-more a{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px;align-content:start;margin:-6px;padding:6px;line-height:1.4}
+.shell-more img{grid-row:span 2;width:40px;height:40px}
+.shell-more strong{font-weight:600;color:#243d32;text-decoration:underline transparent;text-underline-offset:5px;transition:text-decoration-color .16s cubic-bezier(.2,.9,.3,1)}
+.shell-more span{color:var(--shell-muted);text-wrap:pretty}
+@media(hover:hover){.shell-more a:hover strong{text-decoration-color:currentcolor}}
+.shell-more a:active strong{color:var(--orange-text)}
+
 /* Where a wider fallback font needs the room, the note breaks into two lines. On a tablet the menu has no room for it at all. */
 @media(max-width:900px){.shell-nav a{padding:0 9px}.shell-header{gap:12px 14px}.shell-nav .shell-out{padding:0 14px;margin:0 0 0 6px}.shell-status{flex:0 1 auto;min-width:0;padding-left:14px;white-space:normal;line-height:1.25}}
 @media(max-width:900px) and (min-width:761px){.shell-nav{gap:0}.shell-status{display:none}.shell-header{padding:0 4%}}
@@ -55,6 +66,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
   .shell-footer nav{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
   .shell-footer nav a{min-height:44px}
   .shell-footer>p{grid-column:1;text-align:left}
+  .shell-more{margin:4px 0 0;padding-top:24px}
+  .shell-more ul{grid-template-columns:1fr}
   /* Browsers that know popovers fold the links into a menu; the few others simply show them in a row below the name. */
   .shell-nav{order:3;flex:1 0 100%;flex-wrap:wrap;margin:0 -9px 10px}
   .shell-header{flex-wrap:wrap}

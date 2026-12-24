@@ -26,6 +26,20 @@ for (const chip of [true, false]) {
   });
 }
 
+test('saving is said once, in the moment of the tap, and nothing covers the journal', async ({ page }) => {
+  await page.goto('./');
+  await begin(page);
+  await page.getByRole('button', { name: 'Im Betrieb' }).click();
+  const said = await save(page).evaluate(async (button: HTMLButtonElement) => {
+    button.click();
+    await new Promise(requestAnimationFrame);
+    return document.querySelector('.try-status')!.textContent;
+  });
+  expect(said).toContain('Dein Moment ist im Journal.');
+  await expect(page.locator('.capture-card').first()).toBeVisible();
+  await expect(page.locator('.toast')).toHaveCount(0);
+});
+
 test('an example fills the note, and one can start over', async ({ page }) => {
   await page.goto('./');
   await begin(page);

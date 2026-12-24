@@ -136,10 +136,10 @@ function persist(): boolean {
   try { localStorage.setItem(storageKey, JSON.stringify(state)); return true; }
   catch { toast('Der Browser-Speicher ist voll oder gesperrt. Bitte entferne einen Anhang. Deine Eingabe bleibt geöffnet.'); return false; }
 }
-function toast(message: string) {
+function toast(message: string, duration = 4500) {
   toastMessage = message;
   mountToast();
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => { toastMessage = ''; scope.querySelector('.toast')?.remove(); }, 4500);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { toastMessage = ''; scope.querySelector('.toast')?.remove(); }, duration);
 }
 function mountToast() {
   scope.querySelector('.toast')?.remove();
@@ -315,12 +315,13 @@ async function saveCapture() {
   const oldDraft = state.draft;
   state.captures.unshift(capture); state.draft = blankCapture();
   if (!persist()) { state.captures.shift(); state.draft = oldDraft; return; }
-  saved = true; (scope.activeElement as HTMLElement)?.blur(); render(); toast('Dein Moment ist im Journal.');
-  if (options.frame === 'phone') window.setTimeout(() => landInJournal(capture.id), 550);
+  saved = true; (scope.activeElement as HTMLElement)?.blur(); render();
+  // The button says so already. On the home page the text beside the phone and the journal say it too, so nothing covers the note there.
+  if (options.frame === 'phone') { options.onSaved?.(); window.setTimeout(() => landInJournal(capture.id), 550); }
+  else toast('Dein Moment ist im Journal.', 2000);
 }
 /** On the home page the journal opens by itself: the note keeps its place on the screen and settles as the first entry. */
 function landInJournal(id: string) {
-  options.onSaved?.();
   if (tab !== 'capture' || sheet || hasContent(state.draft)) return;
   const from = scope.querySelector('.note-card')?.getBoundingClientRect().top ?? 0;
   tab = 'journal'; filter = { competency: '', project: '', from: '', to: '' }; saved = false; render(true);

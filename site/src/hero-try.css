@@ -53,7 +53,7 @@ html.js .phone-scene:not([role=group]){cursor:pointer}
   @keyframes live-app{from{opacity:0}}
 }
 @media(min-width:1600px){.is-live .hero-stage{--live-height:clamp(590px,calc(100svh - 130px),780px)}.is-live .phone-scene{width:368px}}
-@media(max-height:780px) and (min-width:761px){.hero .scroll-hint{display:none}}
+@media(max-height:780px) and (min-width:761px){.hero :is(.scroll-hint,.scene-caption){display:none}}
 @media(max-width:1050px) and (min-width:761px){.is-live .hero-pin{grid-template-columns:1fr 344px;gap:5%}.try-status{min-height:4.5em}}
 @media(max-width:760px){
   .hero .hero-pin{padding-bottom:28px}

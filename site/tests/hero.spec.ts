@@ -135,3 +135,21 @@ test('the path from note to report has its four pictures and leads to the demo a
   await page.locator('.path').getByRole('link', { name: 'Ganze Demo öffnen' }).click();
   await expect(page.locator('#capture-text')).toBeVisible();
 });
+
+test('on a phone the pictures of the path keep their place free, so a jump further down does not end too early', async ({ page }) => {
+  let deliver = () => {};
+  const held = new Promise<void>(resolve => { deliver = resolve; });
+  await page.route('**/screens/path/*', async route => { await held; await route.continue(); });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./');
+  const pictures = page.locator('.path-steps img');
+  const places = () => pictures.evaluateAll(all => all.map(el => Math.round(el.getBoundingClientRect().height)));
+  await pictures.first().scrollIntoViewIfNeeded();
+  const before = await places();
+  deliver();
+  for (const picture of await pictures.all()) {
+    await picture.scrollIntoViewIfNeeded();
+    await expect.poll(() => picture.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+  }
+  expect(before).toEqual(await places());
+});

@@ -45,7 +45,8 @@
   .path{padding-top:60px;padding-bottom:54px}
   .path-heading{margin-bottom:28px}
   .path-steps li{grid-template-columns:30px minmax(0,132px) minmax(0,1fr);gap:0 14px;padding-bottom:24px}
-  .path-steps li:nth-child(n) img{border-radius:14px;aspect-ratio:auto}
+  /* The whole picture. Its shape is named here, because "auto" alone would keep no place free until the picture is loaded, and a jump further down would end too early. */
+  .path-steps li:nth-child(n) img{border-radius:14px;aspect-ratio:auto 720/950}
   .path-text{padding-top:0}
   .path-text p{line-height:1.45}
   .path-steps li:not(:last-child)::after{margin-bottom:-45px}

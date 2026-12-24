@@ -96,6 +96,27 @@ function footer(page: Page): string {
 
 const fileOf = (path: string) => path.replace(/^\//, '') || 'index.html';
 
+function securityHeaders(): string {
+  const policy = [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "media-src 'self' data: blob:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'self' https://alexplatret.com",
+  ].join('; ');
+  return `/*
+  Content-Security-Policy: ${policy}
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(self), microphone=(self), geolocation=(), payment=()
+`;
+}
+
 export function shell(): Plugin[] {
   return [
     {
@@ -130,11 +151,21 @@ export function shell(): Plugin[] {
       },
     },
     {
+      /*
+       * _headers is read by Cloudflare. Each hashed file gets its own rule instead of /assets/*,
+       * because that pattern would also tell browsers to keep "not found" for a year.
+       */
       name: 'lernspur-host-files',
       apply: 'build',
       generateBundle: {
         order: 'post',
-        handler() {
+        handler(_, bundle) {
+          const hashed = Object.keys(bundle).filter(file => file.startsWith('assets/')).sort();
+          this.emitFile({
+            type: 'asset',
+            fileName: '_headers',
+            source: securityHeaders() + hashed.map(file => `/${file}\n  Cache-Control: public, max-age=31536000, immutable\n`).join(''),
+          });
           const urls = Object.values(pages).filter(page => !missing(page)).map(page => `  <url><loc>${address(page)}</loc></url>`);
           this.emitFile({
             type: 'asset',

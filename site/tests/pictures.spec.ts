@@ -32,6 +32,15 @@ for (const slug of pages) {
   });
 }
 
+test('the app icon on Version 1.0 lines up with the banner and the text', async ({ page }) => {
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('./release');
+    const [icon, banner, title] = await page.evaluate(() => ['.icon', '.banner', 'h1'].map(name => Math.round(document.querySelector(name)!.getBoundingClientRect().left)));
+    expect([icon, title], `${width}px`).toEqual([banner, banner]);
+  }
+});
+
 test('the store pictures out of sight wait until they are swiped to', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'how early a browser fetches a lazy picture is up to the browser');
   const fetched = new Set<string>();

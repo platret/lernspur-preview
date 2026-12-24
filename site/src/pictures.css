@@ -1,5 +1,7 @@
 /* The app pictures. build/pictures.ts puts every one into a <picture> with small AVIF and WebP copies. */
 picture{display:contents}
+/* Without this the sources of a picture count as items of a row and push the picture aside. */
+picture>source{display:none}
 .phone-screen img{width:100%;height:100%;object-fit:cover}
 
 /*

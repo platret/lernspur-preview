@@ -107,6 +107,10 @@ test('the first screen says what Lernspur is and offers the demo', async ({ page
   await page.goto('./');
   await expect(page.locator('.hero-description')).toContainText('Lernjournal fürs iPhone');
   await expect(page.locator('.hero')).toContainText('noch nicht im App Store');
-  await page.locator('.hero').getByRole('link', { name: 'Ganze Demo öffnen' }).filter({ visible: true }).click();
+  await expect(page.getByRole('button', { name: 'Halte deinen ersten Moment fest' })).toBeInViewport({ ratio: 1 });
+  // On a phone the link to the demo's own page is in the menu.
+  const menu = page.getByRole('button', { name: 'Menü' });
+  if (await menu.isVisible()) { await menu.click(); await page.locator('.shell-nav').getByRole('link', { name: 'Demo' }).click(); }
+  else await page.locator('.hero').getByRole('link', { name: 'Ganze Demo öffnen' }).filter({ visible: true }).click();
   await expect(page.locator('#capture-text')).toBeVisible();
 });

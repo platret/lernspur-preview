@@ -56,7 +56,9 @@ html.js .phone-scene:not([role=group]){cursor:pointer}
 @media(max-height:780px) and (min-width:761px){.hero :is(.scroll-hint,.scene-caption){display:none}}
 @media(max-width:1050px) and (min-width:761px){.is-live .hero-pin{grid-template-columns:1fr 344px;gap:5%}.try-status{min-height:4.5em}}
 @media(max-width:760px){
-  .hero .hero-pin{padding-bottom:28px}
+  .hero:not(.is-live) .hero-pin{padding-bottom:12px}
+  /* The button starts the demo right here; its own page is in the menu and in the next section. */
+  html.js .hero:not(.is-live) .try-all{display:none}
   .try{gap:4px}
   .hero-copy{width:100%}
   .hero .hero-stage{max-height:none}

@@ -106,9 +106,10 @@
   html{scroll-padding-top:84px}
   body>.shell-header{position:fixed}
   /* "Lernen passiert." fits on one line, which leaves room for the sentence, the button and the phone. */
-  .hero-pin{padding-top:88px;padding-bottom:0;gap:36px}
+  .hero-pin{padding-top:88px;padding-bottom:0;gap:20px}
   .hero h1{font-size:min(13.4vw,72px);margin:0 0 14px;line-height:1.04}
-  .hero-stage{min-height:270px;max-height:none;place-items:start center}
+  /* As tall as the tilted phone, so that no part of it is cut off. */
+  .hero-stage{flex:1 0 auto;min-height:380px;max-height:none}
   .hero-stage::after{display:none}
   .hero-note{margin-top:10px}
   .scene-caption{display:none}

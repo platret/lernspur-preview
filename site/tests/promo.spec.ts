@@ -28,6 +28,22 @@ test('promo chapters remain reachable and page fits the screen', async ({ page }
   expect(errors).toEqual([]);
 });
 
+test('on a phone the turning phone stays on the screen', async ({ page }) => {
+  await graphicsChip(page, true);
+  for (const [width, height] of [[390, 844], [360, 740], [390, 664], [320, 568]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('./');
+    for (const part of [.4, .5, .6, .8, 1]) {
+      await page.evaluate(part => window.scrollTo({ top: part * (document.querySelector<HTMLElement>('.hero')!.offsetHeight - innerHeight), behavior: 'instant' }), part);
+      const box = () => page.evaluate(() => {
+        const side = [...document.querySelectorAll('.phone-front, .phone-back')].find(el => el.checkVisibility())!.getBoundingClientRect();
+        return side.top >= 64 && side.bottom <= innerHeight;
+      });
+      await expect.poll(box, `${width}x${height} at ${part}`).toBe(true);
+    }
+  }
+});
+
 test('the turning phone never shows the side that faces away', async ({ page }) => {
   await graphicsChip(page, true);
   await page.goto('./');

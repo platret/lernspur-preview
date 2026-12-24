@@ -64,6 +64,8 @@ test('reduced motion keeps phone still and all chapters usable', async ({ page }
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await graphicsChip(page, true);
   await page.goto('./');
+  // The script gives the phone its resting place in its first frame. On a slow machine that comes after the page has loaded.
+  await expect(page.locator('.phone-model')).toHaveClass(/hides-back/);
   const initial = await page.locator('.phone-model').evaluate(el => getComputedStyle(el).transform);
   await page.locator('#entdecken').evaluate(section => section.scrollIntoView({ behavior: 'instant' }));
   await page.getByRole('button', { name: 'Nächste Funktion' }).click();

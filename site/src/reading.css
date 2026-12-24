@@ -19,10 +19,14 @@
 .text-link:active{color:var(--orange-text)}
 .story,.plan-plus{--focus:#e6eccb}
 
-/* First screen */
-.hero-description{font-size:1.125rem;line-height:1.6}
+/* First screen. An italic Ü stands .88 of the font size high and a p hangs .25 low: the last line needs that much room. */
+.hero h1{letter-spacing:-.045em;line-height:1.04;margin:26px 0 28px}
+.hero h1 em{display:block;margin-top:.12em}
+.hero-description{max-width:27em;font-size:1.125rem;line-height:1.6;text-wrap:pretty}
 .floating-note{font-size:var(--text-small)}
 .scene-caption{bottom:-22px;font-size:var(--text-label);letter-spacing:0}
+.hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px}
+.hero-note{max-width:28em;margin-top:18px;font-size:var(--text-small);line-height:1.5;color:var(--muted);text-wrap:pretty}
 
 /* The idea */
 .statement h2{margin-top:0;letter-spacing:-.025em;text-wrap:balance}
@@ -82,6 +86,7 @@
 /* The end */
 .outro h2{letter-spacing:-.045em;line-height:1.02}
 @media(max-width:1050px) and (min-width:761px){
+  .hero h1{letter-spacing:-.045em}
   .floating-note,.module-chip{font-size:var(--text-small)}
   .hero-pin{gap:44px}
   .floating-note{left:-4%;bottom:14%}
@@ -91,6 +96,13 @@
   /* The name and the menu stay on screen, so the header no longer scrolls away with the first screen. */
   html{scroll-padding-top:84px}
   body>.shell-header{position:fixed}
+  /* "Lernen passiert." fits on one line, which leaves room for the sentence, the button and the phone. */
+  .hero-pin{padding-top:88px;padding-bottom:0;gap:20px}
+  .hero h1{font-size:min(13.4vw,72px);margin:0 0 14px;line-height:1.04}
+  .hero-stage{min-height:270px;max-height:none;place-items:start center}
+  .hero-stage::after{display:none}
+  .hero-note{margin-top:10px}
+  .scene-caption{display:none}
   .story-heading .eyebrow,.outro .eyebrow{font-size:var(--text-label);letter-spacing:.06em}
   .hero-description{font-size:var(--text-body);line-height:1.5}
   .hero .text-link{font-size:1rem;padding:9px 0 7px}

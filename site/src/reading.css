@@ -147,6 +147,9 @@
   .outro .button{font-size:1rem;gap:18px}
   .outro h2{letter-spacing:-.045em}
 }
+/* "Weiterkommen." fills the card on the smallest screens. Set in a wider font, or a little larger, it would push the page sideways. */
+.plan h3{overflow-wrap:anywhere}
+@media(max-width:350px){.plan h3{font-size:29px}}
 @media(max-width:380px){
   .paper-doodle{right:10px;bottom:10px}
   .paper-doodle svg{width:46px;height:46px}

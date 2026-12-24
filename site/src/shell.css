@@ -41,7 +41,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
 .shell-footer>p a{color:#243d32;font-weight:600;text-decoration:underline;text-underline-offset:4px;display:inline-block;padding:10px 8px;margin:0 -8px}
 
 /* Where a wider fallback font needs the room, the note breaks into two lines. */
-@media(max-width:900px){.shell-nav a{padding:0 9px}.shell-header{gap:12px 14px}.shell-status{flex:0 1 auto;min-width:0;padding-left:14px;white-space:normal;line-height:1.25}}
+@media(max-width:900px){.shell-nav a{padding:0 9px}.shell-header{gap:12px 14px}.shell-nav .shell-out{padding:0 14px;margin-right:0}.shell-status{flex:0 1 auto;min-width:0;padding-left:14px;white-space:normal;line-height:1.25}}
+@media(max-width:900px) and (min-width:761px){.shell-nav{gap:0}.shell-status{min-width:92px;text-wrap:balance}.shell-header{padding:0 4%}}
 @media(max-width:760px){
   html{scroll-padding-top:84px}
   .shell-header{min-height:64px;padding:0 6%;gap:0 14px}

@@ -93,6 +93,7 @@
 .source-note label{min-height:32px;align-items:center;font-size:var(--text-small)}
 .source-note button{min-height:44px;font-size:var(--text-small);font-weight:600}
 .sheet header button{min-height:44px;font-size:1rem}
+.sheet .danger-button{display:block}
 .sheet .section-label{font-size:var(--text-label);letter-spacing:.05em}
 .check-row{min-height:56px;font-size:1rem;line-height:1.35}
 .check-row small{margin-bottom:2px;font-size:var(--text-label)}

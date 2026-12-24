@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 import './print-report.css';
 import demoStyles from './demo.css?inline';
+import readingStyles from './reading-demo.css?inline';
 import heroStyles from './hero-app.css?inline';
 import { startDemo, type Demo, type DemoOptions } from './demo';
 
@@ -13,7 +14,7 @@ export function runInPhone(screen: HTMLElement, events: Pick<DemoOptions, 'onDra
   host.className = 'live-app';
   const shadow = host.attachShadow({ mode: 'open' });
   const style = document.createElement('style');
-  style.textContent = demoStyles + heroStyles;
+  style.textContent = demoStyles + readingStyles + heroStyles;
   const root = document.createElement('div');
   root.className = 'root';
   shadow.append(style, root);

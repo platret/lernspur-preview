@@ -57,3 +57,10 @@ reducedMotion.addEventListener('change', measure);
 mobile.addEventListener('change', measure);
 new ResizeObserver(measure).observe(viewport);
 measure();
+
+// "Free & Plus" stays on this page, so nothing else would close the phone menu behind it.
+const menu = document.querySelector<HTMLElement>('.shell-nav')!;
+menu.addEventListener('click', event => {
+  const link = (event.target as Element).closest('a');
+  if (link?.hash && 'popover' in menu && menu.matches(':popover-open')) menu.hidePopover();
+});

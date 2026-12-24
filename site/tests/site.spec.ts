@@ -104,6 +104,12 @@ test('on a phone the menu opens, closes with Escape and leads on', async ({ page
   await page.getByRole('button', { name: 'Menü' }).click();
   await menu.getByRole('link', { name: 'Free & Plus' }).click();
   await expect(page.locator('#plus')).toBeInViewport();
+  // The same link on the home page itself: the page moves and the menu closes behind it.
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Menü' }).click();
+  await menu.getByRole('link', { name: 'Free & Plus' }).click();
+  await expect(page.locator('#plus')).toBeInViewport();
+  await expect(menu).toBeHidden();
 });
 
 test.describe('without JavaScript', () => {

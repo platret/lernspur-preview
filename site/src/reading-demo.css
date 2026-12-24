@@ -1,0 +1,116 @@
+/*
+ * Reading and touch in the browser demo: text sizes, contrast, tap areas and button states.
+ * Loaded after demo.css, which holds the layout. Only class names, so it also fits where the demo is shown inside another page.
+ */
+.layout,.phone{--muted:#586152;--accent-text:#54683f;--danger:#96452c}
+
+/* Beside the phone */
+.layout .eyebrow{font-size:var(--text-label);letter-spacing:.06em}
+.layout h1{letter-spacing:-.045em;line-height:1.1}
+.intro-copy{max-width:27em;font-size:var(--text-body);line-height:1.6;text-wrap:pretty}
+.pill{padding:8px 15px;font-size:var(--text-small)}
+.pill svg{width:16px;height:16px}
+.tour{max-width:430px}
+.tour-heading{margin-bottom:6px}
+.tour-heading span{font-size:var(--text-label);letter-spacing:.06em}
+.tour-heading button{min-height:44px;font-size:var(--text-small)}
+.tour-step{min-height:60px;padding:9px 0;border-radius:10px}
+.tour-number{width:32px;height:32px;font-size:var(--text-label);font-variant-numeric:tabular-nums}
+.tour-step .step-title{font-size:1rem;font-weight:600}
+.tour-step .step-detail{font-size:var(--text-small);line-height:1.4}
+.privacy-note{margin-top:22px;font-size:var(--text-small);line-height:1.5}
+.privacy-note svg{width:16px;height:16px}
+.phone-caption{font-size:var(--text-small)}
+.phone-caption svg{width:16px;height:16px}
+
+/* In the phone: headings and notes */
+.app-brand{gap:10px;margin-bottom:24px}
+.local{gap:5px;font-size:var(--text-label);line-height:1.3}
+.local svg{width:13px;height:13px}
+.page-eyebrow{font-size:var(--text-label);letter-spacing:.06em;line-height:1.4}
+.page-subtitle{margin-bottom:18px;font-size:var(--text-small);line-height:1.5}
+.note-label{font-size:var(--text-label);letter-spacing:.06em}
+.note-label svg{width:18px;height:18px}
+.note-card textarea{height:112px;font-size:var(--text-body);line-height:1.5}
+.phone ::placeholder{color:#686e5f;opacity:1}
+.note-actions{gap:22px;padding:4px 0}
+.note-actions button,.upload-label{min-height:44px;font-size:var(--text-small)}
+.note-actions svg{width:18px;height:18px}
+.upload-label:focus-within{outline:3px solid var(--focus);outline-offset:0;border-radius:8px}
+/* The file field stays invisible, but the keyboard can reach it. */
+.upload-label{position:relative}
+.upload-label input{display:block;position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.optional{min-height:60px;padding:14px 2px}
+.optional b{font-size:1rem;font-weight:600}
+.optional small{margin-top:2px;font-size:var(--text-label);line-height:1.4}
+.optional>svg:first-child,.optional>svg:last-child{width:18px;height:18px}
+.nudge{font-size:1.0625rem;color:var(--muted)}
+
+/* In the phone: buttons and the tab bar */
+.primary{min-height:52px;font-size:1rem;font-weight:600;transition:background .15s,transform .16s cubic-bezier(.2,.9,.3,1)}
+.primary:disabled{opacity:1;background:#d9dfcd;color:#4f5c4c}
+.secondary{min-height:48px;font-size:1rem;text-decoration:none}
+.secondary svg{width:18px;height:18px}
+.save-area>small{font-size:var(--text-label);line-height:1.4}
+.tab{min-height:48px;justify-content:center;border-radius:10px;font-size:var(--text-label);line-height:1.2;color:#5f6859}
+.tab.active{font-weight:600}
+.tabbar{padding-top:6px}
+.back-button,.danger-button,.remove{min-height:44px;font-size:var(--text-small)}
+.back-button{padding:0 0 8px}
+.back-button svg{width:18px;height:18px}
+.danger-button,.remove,.recording{color:var(--danger)}
+.recording{font-size:var(--text-small)}
+.phone button:not(:disabled):active{transform:scale(.98);transition-duration:.06s}
+.phone :is(.tab,.optional,.check-row,.back-button):not(:disabled):active{transform:none;color:var(--accent-text)}
+
+/* In the phone: journal, reports and competences */
+.list-toolbar,.list-toolbar button{font-size:var(--text-small)}
+.list-toolbar{margin:12px 0 8px}
+.list-toolbar button{min-height:44px}
+.list-toolbar svg{width:18px;height:18px}
+.day-label{margin:16px 0 10px;font-size:var(--text-label);letter-spacing:.04em}
+.capture-meta,.unassigned,.project,.capture-card .project{font-size:var(--text-label)}
+.capture-meta svg,.project svg{width:15px;height:15px}
+.capture-card p{font-size:1rem;line-height:1.5}
+.chip{padding:4px 10px;font-size:var(--text-label);line-height:1.4}
+.empty{padding:32px 10px;font-size:1rem;line-height:1.55}
+.notice,.tour-tip{padding:12px 14px;font-size:var(--text-small);line-height:1.5}
+.competency-card{padding:14px 13px}
+.competency-card>small,.competency-card .count small{font-size:var(--text-label);letter-spacing:.03em}
+.competency-card b{font-size:var(--text-small);line-height:1.4;hyphens:auto;overflow-wrap:break-word}
+.coverage-summary{font-size:var(--text-small)}
+.report-card small,.report-card p{font-size:var(--text-small)}
+.form-label{font-size:var(--text-small);font-weight:600}
+.text-input,.select-input,.date-row input{min-height:48px;font-size:1rem}
+.date-row input{padding:10px 8px}
+.iperka-title{font-size:var(--text-body);font-weight:600}
+.iperka-title span{width:24px;font-size:var(--text-label);color:var(--accent-text)}
+.iperka-section p{font-size:var(--text-small);line-height:1.5}
+.iperka-section textarea,.sheet textarea{line-height:1.5}
+.saved-caption{font-size:var(--text-label)}
+.source-note{font-size:1rem;line-height:1.5}
+.source-note small{font-size:var(--text-label);color:var(--muted)}
+.source-note label{min-height:32px;align-items:center;font-size:var(--text-small)}
+.source-note button{min-height:44px;font-size:var(--text-small);font-weight:600}
+.sheet header button{min-height:44px;font-size:1rem}
+.sheet .section-label{font-size:var(--text-label);letter-spacing:.05em}
+.check-row{min-height:56px;font-size:1rem;line-height:1.35}
+.check-row small{margin-bottom:2px;font-size:var(--text-label)}
+.check-row input,.source-note input{width:22px;height:22px;flex:none}
+.inline-project button{min-height:44px;padding:5px 10px;font-size:var(--text-small);font-weight:600}
+.memo{font-size:var(--text-small)}
+.toast{font-size:var(--text-small)}
+
+@media(max-width:1050px) and (min-width:701px){.intro-copy{font-size:1rem}}
+@media(max-width:700px){
+  /* The header is 65px high: the phone view fills the rest of the screen. */
+  .phone{height:calc(100svh - 65px)}
+  .mobile-preview{min-height:44px;padding:0 24px;font-size:var(--text-label)}
+  .mobile-preview button{display:flex;align-items:center;gap:6px;min-height:44px;font-size:var(--text-label);font-weight:600}
+  .phone-content{padding-top:18px}
+  .app-brand{margin-bottom:20px}
+  .note-card textarea{height:140px}
+  /* Where it would be cut in half by the button below, the encouragement stays away. */
+  @media(max-height:900px){.nudge{display:none}}
+}
+@media(max-width:360px){.tabbar{padding-inline:4px}.tab{letter-spacing:-.02em}}

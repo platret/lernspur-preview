@@ -94,6 +94,8 @@
 .store-availability strong{display:block;font-weight:600;color:var(--ink)}
 .store-availability a{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
 
+/* Keeps the paper note off the link beside it. */
+@media(max-width:1400px) and (min-width:1051px){.floating-note{left:-2%}}
 @media(max-width:1050px) and (min-width:761px){
   .hero h1{letter-spacing:-.045em}
   .floating-note,.module-chip{font-size:var(--text-small)}
@@ -116,7 +118,8 @@
   .story-heading .eyebrow,.outro .eyebrow{font-size:var(--text-label);letter-spacing:.06em}
   .hero-description{font-size:var(--text-body);line-height:1.5}
   .hero .text-link{font-size:1rem;padding:9px 0 7px}
-  .floating-note{left:0;bottom:36%;font-size:var(--text-label)}
+  /* Below the note in the phone, so that its words can be read. */
+  .floating-note{left:0;top:calc(50% + 58px);bottom:auto;font-size:var(--text-label)}
   .statement{padding-bottom:44px}
   .statement-footer{font-size:var(--text-small)}
   .story-controls button{width:44px;height:44px}

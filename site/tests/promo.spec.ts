@@ -28,7 +28,7 @@ test('promo chapters remain reachable and page fits the screen', async ({ page }
   expect(errors).toEqual([]);
 });
 
-test('on a phone the turning phone stays on the screen', async ({ page }) => {
+test('on a phone the turning phone stays on the screen and its note can be read', async ({ page }) => {
   await graphicsChip(page, true);
   for (const [width, height] of [[390, 844], [360, 740], [390, 664], [320, 568]]) {
     await page.setViewportSize({ width, height });
@@ -41,6 +41,12 @@ test('on a phone the turning phone stays on the screen', async ({ page }) => {
       });
       await expect.poll(box, `${width}x${height} at ${part}`).toBe(true);
     }
+    // The paper note lies below the text field of the pictured app, which ends at 63 percent of the screen.
+    const clear = await page.evaluate(() => {
+      const scene = document.querySelector('.phone-scene')!.getBoundingClientRect();
+      return document.querySelector('.floating-note')!.getBoundingClientRect().top - scene.top - scene.height * .5;
+    });
+    expect(clear, `${width}x${height}`).toBeGreaterThan(0);
   }
 });
 

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { graphicsChip } from './graphics';
+import { graphicsChip, turnPhone } from './graphics';
 
 test('promo chapters remain reachable and page fits the screen', async ({ page }) => {
   const errors: string[] = [];
@@ -8,7 +8,7 @@ test('promo chapters remain reachable and page fits the screen', async ({ page }
   await page.goto('./');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Lernen');
   const initial = await page.locator('.phone-model').evaluate(el => getComputedStyle(el).transform);
-  await page.evaluate(() => window.scrollBy(0, 300));
+  await turnPhone(page, .5);
   await expect.poll(() => page.locator('.phone-model').evaluate(el => getComputedStyle(el).transform)).not.toBe(initial);
   await page.locator('#entdecken').evaluate(section => section.scrollIntoView({ behavior: 'instant' }));
   for (const count of ['02 / 04', '03 / 04', '04 / 04']) {
@@ -33,8 +33,8 @@ test('on a phone the turning phone stays on the screen and its note can be read'
   for (const [width, height] of [[390, 844], [360, 740], [390, 664], [320, 568]]) {
     await page.setViewportSize({ width, height });
     await page.goto('./');
-    for (const part of [.4, .5, .6, .8, 1]) {
-      await page.evaluate(part => window.scrollTo({ top: part * (document.querySelector<HTMLElement>('.hero')!.offsetHeight - innerHeight), behavior: 'instant' }), part);
+    for (const part of [0, .2, .4, .5, .6, .8, 1]) {
+      await turnPhone(page, part);
       const box = () => page.evaluate(() => {
         const side = [...document.querySelectorAll('.phone-front, .phone-back')].find(el => el.checkVisibility())!.getBoundingClientRect();
         return side.top >= 64 && side.bottom <= innerHeight;
@@ -55,7 +55,7 @@ test('the turning phone never shows the side that faces away', async ({ page }) 
   await page.goto('./');
   await expect(page.locator('.phone-front')).toBeVisible();
   await expect(page.locator('.phone-back')).toBeHidden();
-  await page.evaluate(() => { const hero = document.querySelector<HTMLElement>('.hero')!; window.scrollTo({ top: (hero.offsetHeight - innerHeight) * .57, behavior: 'instant' }); });
+  await turnPhone(page, .57);
   await expect(page.locator('.phone-back')).toBeVisible();
   await expect(page.locator('.phone-front')).toBeHidden();
 });

@@ -21,6 +21,8 @@ const store = name => `store/screenshots/${name}.png`;
 const screen = { left: 195, top: 800, width: 930, height: 2022 };
 const corner = 96;
 const cutOuts = { capture: '01-capture', goals: '03-goals', cards: '04-cards', report: '06-report' };
+/* On this one a button shows through the tab bar and the lower edge turns grey. From here on the page's own colour runs down to the end. */
+const plainFrom = { goals: 1790 };
 
 /* Drawn width in CSS pixels, times the pixel density of the display. */
 const pictures = [
@@ -34,7 +36,7 @@ const pictures = [
 ];
 
 /** The store pictures draw a phone around the screen. Its dark corners get the colour of the screen beside them. */
-async function cutOut(source) {
+async function cutOut(source, plain = Infinity) {
   const { data, info } = await sharp(file(`public/${source}`)).removeAlpha().extract(screen).raw().toBuffer({ resolveWithObject: true });
   const { width, height, channels } = info;
   const radius = corner - 4;
@@ -51,11 +53,20 @@ async function cutOut(source) {
       shot.copy(data, (y * width + x) * channels, (fromY * width + fromX) * channels, (fromY * width + fromX + 1) * channels);
     }
   }
+  // Above that line the page already darkens a little, row by row; the empty margin at x = 30 says by how much.
+  const page = [0, 1, 2].map(channel => data[(1000 * width + 30) * channels + channel]);
+  for (let y = plain - 80; y < height; y += 1) {
+    const margin = [...data.subarray((y * width + 30) * channels, (y * width + 30) * channels + 3)];
+    for (let x = 0; x < width; x += 1) for (let channel = 0; channel < 3; channel += 1) {
+      const at = (y * width + x) * channels + channel;
+      data[at] = y >= plain ? page[channel] : Math.min(255, Math.round(data[at] * page[channel] / margin[channel]));
+    }
+  }
   return sharp(data, { raw: { width, height, channels } }).png({ compressionLevel: 9, effort: 10 }).toBuffer();
 }
 
 for (const [name, source] of Object.entries(cutOuts)) {
-  await writeFile(file(`public/screens/${name}.png`), await cutOut(store(source)));
+  await writeFile(file(`public/screens/${name}.png`), await cutOut(store(source), plainFrom[name]));
 }
 
 await rm(file('src/pictures'), { recursive: true, force: true });

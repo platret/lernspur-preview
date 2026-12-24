@@ -90,6 +90,17 @@ test('photo-only capture persists and draft survives reload', async ({ page }) =
   await expect(page.locator('.sheet .photo-preview')).toBeVisible();
 });
 
+test('the introduction opens on every screen size and gives the focus back', async ({ page }) => {
+  await page.goto('./walkthrough.html');
+  const help = page.getByRole('button', { name: 'So funktioniert’s' }).filter({ visible: true });
+  await expect(help).toHaveCount(1);
+  await help.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog')).toContainText('Basis-Demo');
+  await page.keyboard.press('Escape');
+  await expect(help).toBeFocused();
+});
+
 test('all screens fit the viewport and have no runtime errors', async ({ page }, testInfo) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));

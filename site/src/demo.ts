@@ -166,7 +166,7 @@ const empty = (title: string, text: string, symbol = 'journal') => `<div class="
 function capturePage(): string {
   const draft = state.draft;
   const tags = [draft.competencyIds.length ? `${draft.competencyIds.length} Kompetenzen` : '', projectName(draft.projectId)].filter(Boolean).join(' · ');
-  return `<div class="app-brand"><div class="brand"><img src="./logo.svg" alt=""/>lernspur</div><span class="local">${icon('lock')}Nur auf deinem Gerät</span></div>
+  return `<div class="app-brand"><div class="brand"><img src="./logo.svg" alt=""/>lernspur</div><span class="local">${icon('lock')}Nur auf deinem Gerät</span>${options.frame === 'page' ? '<button class="help-link" data-action="help">So funktioniert’s</button>' : ''}</div>
   ${heading(dateLabel(new Date().toISOString(), true), 'Was bleibt von heute?', 'Ein Gedanke reicht. Den Rest ordnest du später.')}
   <div class="note-card"><label class="note-label" for="capture-text">DEINE NOTIZ ${icon('pencil')}</label>
   <textarea id="capture-text" placeholder="Was hast du gemacht, gelöst&#10;oder zum ersten Mal verstanden?">${escape(draft.text)}</textarea>
@@ -270,12 +270,11 @@ function render(resetScroll = false) {
   openSheet = sheet;
   root.innerHTML = options.frame === 'phone' ? `<div class="phone in-hero">${phone()}</div>` : `<div class="layout"><aside class="intro"><div class="eyebrow">Für deinen Weg durch die Lehre</div><h1>Lernen passiert.<br/><em>Halte es fest.</em></h1><p class="intro-copy">Der gelöste Fehler. Das erste Code-Review. Der kleine Aha-Moment. Aus deinem Arbeitsalltag wird ein Lernjournal — ganz nebenbei.</p><span class="pill">${icon('leaf')}Kleine Momente. Sichtbarer Fortschritt.</span>
   <nav class="tour" aria-label="Interaktive Tour"><div class="tour-heading"><span>ENTDECKE LERNSPUR</span><button data-action="help">So funktioniert’s</button></div>${steps.map((step, i) => `<button class="tour-step ${tab === step.tab ? 'active' : ''}" data-tab="${step.tab}" ${tab === step.tab ? 'aria-current="step"' : ''}><span class="tour-number">0${i + 1}</span><span><span class="step-title">${step.title}</span><span class="step-detail" style="display:block">${step.detail}</span></span>${tab === step.tab ? icon('arrow') : ''}</button>`).join('')}</nav><div class="privacy-note">${icon('lock')}Ohne Konto. Ohne Cloud. Einfach dein Journal.</div></aside>
-  <div class="phone-column"><div class="phone"><div class="mobile-preview"><span>Interaktive Vorschau · Lernspur</span><button data-action="help">Entdecken ${icon('arrow')}</button></div>
-  ${phone()}</div><div class="phone-caption">${icon('phone')}Alles anklickbar. Probier’s aus.</div></div></div>`;
+  <div class="phone-column"><div class="phone">${phone()}</div><div class="phone-caption">${icon('phone')}Alles anklickbar. Probier’s aus.</div></div></div>`;
   const scroll = scope.querySelector('.phone-content'); if (scroll) scroll.scrollTop = oldScroll;
   const sheetElement = scope.querySelector<HTMLElement>('.sheet');
   if (sheetElement) { sheetElement.scrollTop = oldSheetScroll; sheetElement.focus({ preventScroll: true }); }
-  if (focusNext) scope.querySelector<HTMLElement>(focusNext)?.focus({ preventScroll: true });
+  if (focusNext) [...scope.querySelectorAll<HTMLElement>(focusNext)].find(element => element.checkVisibility())?.focus({ preventScroll: true });
   if (toastMessage) mountToast();
   if (shownTab !== tab) { shownTab = tab; options.onTab?.(tab); if (tab === 'capture') tellDraft(); }
 }

@@ -1,0 +1,28 @@
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self' https://alexplatret.com
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(self), microphone=(self), geolocation=(), payment=()
+/assets/demo-1a7FtZJG.css
+  Cache-Control: public, max-age=31536000, immutable
+/assets/demo-DVhv0_k_.js
+  Cache-Control: public, max-age=31536000, immutable
+/assets/hero-app-C6aFf9Bt.js
+  Cache-Control: public, max-age=31536000, immutable
+/assets/index-BPksViro.css
+  Cache-Control: public, max-age=31536000, immutable
+/assets/index-XyW3aX3p.js
+  Cache-Control: public, max-age=31536000, immutable
+/assets/pages-DSfFWuu3.css
+  Cache-Control: public, max-age=31536000, immutable
+/assets/pictures-Jj6Hrmwo.css
+  Cache-Control: public, max-age=31536000, immutable
+/assets/shell-ezJuSxPp.css
+  Cache-Control: public, max-age=31536000, immutable
+/assets/walkthrough-Cs8zNDOM.js
+  Cache-Control: public, max-age=31536000, immutable
+/assets/walkthrough-DXjf-Hc1.css
+  Cache-Control: public, max-age=31536000, immutable
+/assets/pictures/*
+  Cache-Control: public, max-age=604800

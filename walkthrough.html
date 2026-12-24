@@ -1,18 +1,71 @@
 <!doctype html>
 <html lang="de-CH">
   <head>
-    <meta charset="UTF-8" />
+    <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#334f40" />
-    <meta name="description" content="Lernspur — kleine Momente festhalten, Lernfortschritte sichtbar machen. Entdecke das native Lernjournal für Schweizer Lernende in einer interaktiven Vorschau." />
+    <meta name="theme-color" content="#f5f3eb" />
+    <title>Interaktive Basis-Demo · Lernspur</title>
+    <meta name="description" content="Probiere die Grundfunktionen von Lernspur im Browser aus: einen Moment festhalten, im Journal wiederfinden und einen Lernbericht nach IPERKA schreiben." />
+    <link rel="canonical" href="https://lernspur.alexplatret.com/walkthrough" />
     <link rel="icon" type="image/svg+xml" href="./logo.svg" />
     <link rel="apple-touch-icon" href="./app-icon.png" />
-    <title>Lernspur — interaktive Basis-Demo</title>
-    <script type="module" crossorigin src="./assets/walkthrough-CfufK7Ey.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
-    <link rel="stylesheet" crossorigin href="./assets/walkthrough-CEFO-h6m.css">
+    <meta property="og:site_name" content="Lernspur" />
+    <meta property="og:locale" content="de_CH" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://lernspur.alexplatret.com/walkthrough" />
+    <meta property="og:title" content="Interaktive Basis-Demo · Lernspur" />
+    <meta property="og:description" content="Probiere die Grundfunktionen von Lernspur im Browser aus: einen Moment festhalten, im Journal wiederfinden und einen Lernbericht nach IPERKA schreiben." />
+    <meta property="og:image" content="https://lernspur.alexplatret.com/share.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Lernen passiert. Überall. Daneben ein iPhone mit der Lernspur-App, bereit für die nächste Notiz." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Interaktive Basis-Demo · Lernspur" />
+    <meta name="twitter:description" content="Probiere die Grundfunktionen von Lernspur im Browser aus: einen Moment festhalten, im Journal wiederfinden und einen Lernbericht nach IPERKA schreiben." />
+    <meta name="twitter:image" content="https://lernspur.alexplatret.com/share.jpg" />
+    <meta name="twitter:image:alt" content="Lernen passiert. Überall. Daneben ein iPhone mit der Lernspur-App, bereit für die nächste Notiz." />
+    <noscript><style>@media(max-width:700px){.intro{display:block!important;padding:36px 7%!important}.phone{height:auto!important}}</style></noscript>
+    <script type="module" crossorigin src="./assets/walkthrough-Cs8zNDOM.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/demo-DVhv0_k_.js">
+    <link rel="stylesheet" crossorigin href="./assets/demo-1a7FtZJG.css">
+    <link rel="stylesheet" crossorigin href="./assets/walkthrough-DXjf-Hc1.css">
+    <link rel="stylesheet" crossorigin href="./assets/shell-ezJuSxPp.css">
+    <link rel="stylesheet" crossorigin href="./assets/pictures-Jj6Hrmwo.css">
   </head>
   <body>
-    <div id="app"></div>
+    <a class="skip-link" href="#main">Zum Inhalt</a>
+    <header class="shell-header">
+      <a class="shell-brand" href="./" aria-label="lernspur, zur Startseite"><svg class="shell-mark" viewBox="0 0 100 100" width="36" height="36" aria-hidden="true"><rect width="100" height="100" rx="28" fill="#334f40"/><path d="M34 28v32q0 13 13 13h23" fill="none" stroke="#f7f5ed" stroke-width="9" stroke-linecap="round"/><circle cx="69" cy="33" r="6.5" fill="#ccde94"/></svg><span>lernspur</span></a>
+      <nav class="shell-nav" id="menu" popover aria-label="Hauptmenü"><a class="shell-only-phone" href="./">Startseite</a><a href="./native">App-Einblicke</a><a href="./#plus">Free &amp; Plus</a><a href="./release">Version 1.0</a><a href="./support">Hilfe</a><a class="shell-only-phone" href="./privacy">Datenschutz</a><a class="shell-out" href="./walkthrough" aria-current="page">Demo<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></nav>
+      <span class="shell-status">Bald im App Store</span>
+      <button class="shell-menu" type="button" popovertarget="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>Menü</button>
+    </header>
+    <main id="main">
+      <!-- src/walkthrough.ts replaces this with the running demo. -->
+      <div id="app">
+        <div class="layout">
+          <aside class="intro">
+            <div class="eyebrow">Für deinen Weg durch die Lehre</div>
+            <h1>Lernen passiert.<br /><em>Halte es fest.</em></h1>
+            <p class="intro-copy">Der gelöste Fehler. Das erste Code-Review. Der kleine Aha-Moment. Aus deinem Arbeitsalltag wird ein Lernjournal — ganz nebenbei.</p>
+            <noscript>
+              <div class="needs-script">
+                <p>Die Demo läuft in deinem Browser und braucht dafür JavaScript. Es ist gerade ausgeschaltet. Ohne JavaScript kannst du dir die App auf Bildern ansehen.</p>
+                <a href="./native">App-Einblicke</a><a href="./release">Version 1.0</a>
+              </div>
+            </noscript>
+          </aside>
+          <div class="phone-column">
+            <div class="phone"><noscript><picture><source type="image/avif" srcset="./assets/pictures/screens-capture-320-BWQFkCDl.avif 320w, ./assets/pictures/screens-capture-480-Buh2LjjI.avif 480w, ./assets/pictures/screens-capture-720-cWSKGxmQ.avif 720w, ./assets/pictures/screens-capture-930-Dwh78Hsj.avif 930w" sizes="(max-width: 760px) 90vw, 370px" /><source type="image/webp" srcset="./assets/pictures/screens-capture-320-BcYS3w6O.webp 320w, ./assets/pictures/screens-capture-480-DuIdAi6C.webp 480w, ./assets/pictures/screens-capture-720-D7NRaKJT.webp 720w, ./assets/pictures/screens-capture-930-DOtEjY4O.webp 930w" sizes="(max-width: 760px) 90vw, 370px" /><img width="930" height="2022" class="still" src="./screens/capture.png" alt="Lernspur zeigt die Erfassung mit Text, Foto und Sprachmemo." /></picture></noscript></div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <footer class="shell-footer">
+      <div><a class="shell-brand" href="./" aria-label="lernspur, zur Startseite"><svg class="shell-mark" viewBox="0 0 100 100" width="36" height="36" aria-hidden="true"><rect width="100" height="100" rx="28" fill="#334f40"/><path d="M34 28v32q0 13 13 13h23" fill="none" stroke="#f7f5ed" stroke-width="9" stroke-linecap="round"/><circle cx="69" cy="33" r="6.5" fill="#ccde94"/></svg><span>lernspur</span></a><p>Für deinen Lernweg. In deinem Tempo.</p></div>
+      <nav aria-label="Weitere Seiten"><a href="./walkthrough" aria-current="page">Demo</a><a href="./native">App-Einblicke</a><a href="./release">Version 1.0</a><a href="./support">Hilfe &amp; Kontakt</a><a href="./privacy">Datenschutz</a><a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Nutzungsbedingungen</a><a href="https://github.com/platret/lernspur-preview">GitHub</a></nav>
+      <p>© 2026 · Gemacht von <a href="https://alexplatret.com">Alex</a></p>
+    </footer>
   </body>
 </html>

@@ -15,12 +15,15 @@ const star = '<svg viewBox="0 0 80 80" fill="currentColor" aria-hidden="true"><p
 const appStore = '<div class="store-availability"><span>Get the app · bald verfügbar</span><button class="store-button" type="button" disabled aria-label="Get the app – bald im App Store verfügbar"><img src="/vendor/app-store-badge.svg" width="120" height="40" alt="Download on the App Store" /></button></div>';
 const mark = '<svg class="shell-mark" viewBox="0 0 100 100" width="36" height="36" aria-hidden="true"><rect width="100" height="100" rx="28" fill="#334f40"/><path d="M34 28v32q0 13 13 13h23" fill="none" stroke="#f7f5ed" stroke-width="9" stroke-linecap="round"/><circle cx="69" cy="33" r="6.5" fill="#ccde94"/></svg>';
 
+/* On a computer the name leads home and the footer to Datenschutz. In the phone menu every page has its own line. */
 const menu = [
+  { slug: '', label: 'Startseite', phone: true },
   { slug: 'walkthrough', label: 'Demo' },
   { slug: 'native', label: 'App-Einblicke' },
   { slug: '#plus', label: 'Free & Plus' },
   { slug: 'release', label: 'Version 1.0' },
   { slug: 'support', label: 'Hilfe' },
+  { slug: 'privacy', label: 'Datenschutz', phone: true },
 ];
 const footerLinks = [
   { slug: 'walkthrough', label: 'Demo' },
@@ -38,8 +41,8 @@ const missing = (page: Page) => page.slug === '404';
  * The 404 page can be shown at any depth, so it names the full address.
  */
 const link = (page: Page, slug: string) => `${missing(page) ? origin : '.'}/${slug}`;
-const anchor = (page: Page) => (item: { slug: string; label: string }) =>
-  `<a href="${link(page, item.slug)}"${item.slug === page.slug ? ' aria-current="page"' : ''}>${text(item.label)}</a>`;
+const anchor = (page: Page) => (item: { slug: string; label: string; phone?: boolean }) =>
+  `<a${item.phone ? ' class="shell-only-phone"' : ''} href="${page.slug === '' && item.slug === '' ? '#' : link(page, item.slug)}"${item.slug === page.slug ? ' aria-current="page"' : ''}>${text(item.label)}</a>`;
 
 function head(page: Page): string {
   const title = text(page.title);

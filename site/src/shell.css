@@ -26,7 +26,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
 .shell-nav a:focus-visible,.shell-footer a:focus-visible{outline-offset:0;border-radius:8px}
 .shell-status{display:flex;align-items:center;gap:9px;padding-left:24px;border-left:1px solid var(--shell-line,#d0d6c5);font-size:var(--text-label);white-space:nowrap;min-height:26px}
 .shell-status::before{content:'';flex:none;width:6px;height:6px;border-radius:50%;background:#b95331}
-.shell-menu{display:none}
+.shell-menu,.shell-nav .shell-only-phone{display:none}
 
 .shell-footer{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:14px 48px;padding:38px 5% 34px;border-top:1px solid #294c3d15}
 .shell-footer>div{display:flex;flex-direction:column;gap:2px}
@@ -40,7 +40,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
 /* Where a wider fallback font needs the room, the note breaks into two lines. */
 @media(max-width:900px){.shell-nav a{padding:0 9px}.shell-header{gap:12px 14px}.shell-status{flex:0 1 auto;min-width:0;padding-left:14px;white-space:normal;line-height:1.25}}
 @media(max-width:760px){
-  .shell-header{min-height:72px;padding:0 6%;gap:0 14px}
+  html{scroll-padding-top:84px}
+  .shell-header{min-height:64px;padding:0 6%;gap:0 14px}
   .shell-brand .shell-mark{width:30px;height:30px}
   .shell-brand span{font-size:20px}
   .shell-status{border:0;padding:0;margin-left:auto;gap:7px}
@@ -55,13 +56,16 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
 @media(max-width:380px){.shell-header{gap:0 8px}.shell-brand{gap:9px}.shell-status::before{display:none}}
 @media(max-width:340px){.shell-status{display:none}.shell-menu{margin-left:auto}}
 @supports selector(:popover-open){@media(max-width:760px){
-  .shell-header{flex-wrap:nowrap}
+  /* The name and the menu stay in reach on a long page. */
+  .shell-header{position:sticky;top:0;z-index:15;flex-wrap:nowrap;background:var(--paper)}
+  .shell-nav .shell-only-phone{display:flex}
   .shell-menu{display:flex;align-items:center;gap:8px;min-height:44px;margin-right:-10px;padding:0 10px;border:0;border-radius:12px;background:none;color:#243d32;font:inherit;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .shell-menu svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+  .shell-menu:active,.shell-nav:popover-open~.shell-menu{background:#e9eddf}
   .shell-menu:focus-visible{outline-offset:0}
   .shell-nav:not(:popover-open){display:none}
-  .shell-nav:popover-open{position:absolute;inset:66px 5% auto auto;width:min(270px,90%);margin:0;padding:8px;flex-direction:column;flex-wrap:nowrap;gap:0;background:#fcfbf5;border:1px solid #d2d7c5;border-radius:18px;box-shadow:0 14px 34px #1f382221;font-size:17px}
-  .shell-nav:popover-open a{min-height:48px;padding:0 14px;border-radius:11px}
+  .shell-nav:popover-open{position:fixed;inset:60px 5% auto auto;width:min(280px,90%);max-height:calc(100dvh - 76px);overflow-y:auto;margin:0;padding:8px;flex-direction:column;flex-wrap:nowrap;gap:0;background:#fcfbf5;border:1px solid #d2d7c5;border-radius:18px;box-shadow:0 14px 34px #1f382221;font-size:17px}
+  .shell-nav:popover-open a{flex:none;min-height:48px;padding:0 14px;border-radius:11px}
   .shell-nav:popover-open a:active{background:#e9eddf}
 }}
 @media(max-width:760px) and (prefers-reduced-motion:no-preference){

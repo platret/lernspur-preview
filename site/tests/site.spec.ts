@@ -37,7 +37,7 @@ for (const slug of pages) {
     await expect(page.getByRole('main')).toHaveCount(1);
     await expect(page.locator('.shell-header')).toBeVisible();
     await expect(page.locator('.shell-footer')).toHaveCount(1);
-    await expect(page.locator('.shell-nav [aria-current="page"]')).toHaveCount(['walkthrough', 'native', 'release', 'support'].includes(slug) ? 1 : 0);
+    await expect(page.locator('.shell-nav [aria-current="page"]')).toHaveCount(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(problems).toEqual([]);
   });

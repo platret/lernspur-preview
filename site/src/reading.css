@@ -89,6 +89,8 @@
 }
 @media(max-width:760px){
   /* The name and the menu stay on screen, so the header no longer scrolls away with the first screen. */
+  html{scroll-padding-top:84px}
+  body>.shell-header{position:fixed}
   .story-heading .eyebrow,.outro .eyebrow{font-size:var(--text-label);letter-spacing:.06em}
   .hero-description{font-size:var(--text-body);line-height:1.5}
   .hero .text-link{font-size:1rem;padding:9px 0 7px}

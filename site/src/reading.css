@@ -48,7 +48,8 @@
 .story-foot{padding-right:16px;font-size:var(--text-small);color:#4d5b4a;text-wrap:balance}
 .swipe-hint,html:not(.js) .swipe-hint{font-size:var(--text-small);letter-spacing:0}
 
-/* Your way */
+/* Your way. On a wide screen the green label stays on the paper instead of drifting off to the right. */
+@media(min-width:761px){.learning-visual{max-width:490px}}
 .paper-caption{font-size:var(--text-label);letter-spacing:.06em}
 .learning-paper p{max-width:none;padding-right:64px;font-size:var(--text-small);line-height:1.6;overflow:hidden}
 .module-chip{font-size:var(--text-small)}
@@ -147,6 +148,8 @@
   .outro h2{letter-spacing:-.045em}
 }
 @media(max-width:380px){
+  .paper-doodle{right:10px;bottom:10px}
+  .paper-doodle svg{width:46px;height:46px}
   .outro h2{font-size:58px}
   .store-availability{gap:14px}
 }

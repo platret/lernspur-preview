@@ -33,6 +33,7 @@
 .in-hero .day-label{margin:12px 0 9px}
 .in-hero .capture-card{padding:14px 15px;margin-bottom:10px}
 .in-hero .capture-card p{font-size:var(--text-small);margin:8px 0 10px}
+.in-hero .date-row{grid-template-columns:repeat(2,minmax(0,1fr))}
 .in-hero .competency-card{min-height:138px}
 .in-hero .sheet{padding:18px 20px 24px}
 .in-hero .sheet header{margin-bottom:8px}
@@ -53,4 +54,5 @@ button:focus-visible,a:focus-visible{outline:3px solid #b95331;outline-offset:2p
   .in-hero .local,.in-hero .page-title+.page-subtitle,.in-hero .save-area>small{display:none}
   .in-hero .page-title{margin-bottom:14px}
   .in-hero .note-card textarea{height:112px}
+  .in-hero .date-row{grid-template-columns:minmax(0,1fr)}
 }

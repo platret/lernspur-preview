@@ -95,6 +95,18 @@ test('the hero works with the keyboard alone and with reduced motion', async ({ 
   await expect(note).toBeFocused();
 });
 
+test('a new report fits the phone in the hero', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const width of [360, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('./');
+    await begin(page);
+    await page.locator('.live-app').getByRole('button', { name: 'Berichte', exact: true }).click();
+    await page.locator('.live-app').getByRole('button', { name: 'Lernbericht erstellen' }).click();
+    expect(await page.locator('.phone-content').evaluate(el => el.scrollWidth - el.clientWidth), `${width}px`).toBe(0);
+  }
+});
+
 test('the app is loaded only when someone wants to write', async ({ page }) => {
   const scripts: string[] = [];
   page.on('request', request => { if (/\/(hero-app|demo)-/.test(request.url())) scripts.push(request.url()); });

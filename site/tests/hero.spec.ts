@@ -1,14 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
 import { graphicsChip } from './graphics';
+import { begin, tap } from './tap';
 
-const begin = (page: Page) => page.getByRole('button', { name: 'Halte deinen ersten Moment fest' }).click();
 const save = (page: Page) => page.locator('.phone-scene').getByRole('button', { name: 'Moment festhalten' });
-/** The page glides when something is scrolled into view, and a tap on a slow machine lands beside a button that still moves. */
-const tapSave = async (page: Page) => {
-  await expect(page.locator('.hero')).toHaveClass(/is-settled/);
-  await save(page).evaluate(button => button.scrollIntoView({ block: 'center', behavior: 'instant' }));
-  await save(page).click();
-};
 
 for (const chip of [true, false]) {
   test(`a note written in the hero lands in the journal ${chip ? 'of the 3D phone' : 'of the still phone'} and is not stored`, async ({ page }) => {
@@ -22,7 +16,7 @@ for (const chip of [true, false]) {
     await expect(save(page)).toBeDisabled();
     await page.getByLabel('DEINE NOTIZ').fill('Heute einen <b>Fehler</b> selbst gefunden.');
     await expect(page.getByRole('button', { name: 'Im Betrieb' })).toBeDisabled();
-    await tapSave(page);
+    await tap(save(page));
     await expect(page.locator('.try-status')).toContainText('Dein Moment ist im Journal.');
     await expect(page.locator('.capture-card').first()).toContainText('Heute einen <b>Fehler</b> selbst gefunden.');
     await expect(page.locator('.capture-card')).toHaveCount(4);
@@ -35,7 +29,7 @@ for (const chip of [true, false]) {
 test('saving is said once, in the moment of the tap, and nothing covers the journal', async ({ page }) => {
   await page.goto('./');
   await begin(page);
-  await page.getByRole('button', { name: 'Im Betrieb' }).click();
+  await tap(page.getByRole('button', { name: 'Im Betrieb' }));
   const said = await save(page).evaluate(async (button: HTMLButtonElement) => {
     button.click();
     await new Promise(requestAnimationFrame);
@@ -54,15 +48,15 @@ test('the text beside the phone fits what the phone shows', async ({ page }) => 
   await app.locator('#photo-input').setInputFiles('public/app-icon.png');
   await expect(guide).toContainText('Moment festhalten');
   await expect(page.getByRole('button', { name: 'Im Betrieb' })).toBeEnabled();
-  await app.getByRole('button', { name: 'Foto entfernen' }).click();
+  await tap(app.getByRole('button', { name: 'Foto entfernen' }));
   await expect(guide).toContainText('Was hast du heute gemacht?');
-  await app.getByRole('button', { name: 'Kompetenzen', exact: true }).click();
+  await tap(app.getByRole('button', { name: 'Kompetenzen', exact: true }));
   await expect(guide).toContainText('Schau dich um.');
-  await app.getByRole('button', { name: 'Festhalten', exact: true }).click();
+  await tap(app.getByRole('button', { name: 'Festhalten', exact: true }));
   await expect(guide).toContainText('Was hast du heute gemacht?');
   // Whoever starts the next note right after saving stays with it.
   await page.getByLabel('DEINE NOTIZ').fill('Erste Notiz.');
-  await tapSave(page);
+  await tap(save(page));
   await page.getByLabel('DEINE NOTIZ').fill('Gleich die nächste.');
   await page.waitForTimeout(800);
   await expect(guide).toContainText('Moment festhalten');
@@ -72,11 +66,11 @@ test('the text beside the phone fits what the phone shows', async ({ page }) => 
 test('an example fills the note, and one can start over', async ({ page }) => {
   await page.goto('./');
   await begin(page);
-  await page.getByRole('button', { name: 'Im ÜK' }).click();
+  await tap(page.getByRole('button', { name: 'Im ÜK' }));
   await expect(page.getByLabel('DEINE NOTIZ')).toHaveValue(/Netzwerkkabel/);
-  await tapSave(page);
+  await tap(save(page));
   await expect(page.locator('.capture-card').first()).toContainText('Netzwerkkabel');
-  await page.getByRole('button', { name: 'Noch einen Moment festhalten' }).click();
+  await tap(page.getByRole('button', { name: 'Noch einen Moment festhalten' }));
   await expect(page.getByLabel('DEINE NOTIZ')).toHaveValue('');
   await expect(page.locator('.try-status')).toContainText('Was hast du heute gemacht?');
 });
@@ -132,7 +126,7 @@ test('the path from note to report has its four pictures and leads to the demo a
     await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBe(720);
   }
   await expect(page.locator('.path').getByRole('link', { name: 'Anderes Beispiel als PDF' })).toHaveAttribute('href', './native/beispiel-lernbericht.pdf');
-  await page.locator('.path').getByRole('link', { name: 'Ganze Demo öffnen' }).click();
+  await tap(page.locator('.path').getByRole('link', { name: 'Ganze Demo öffnen' }));
   await expect(page.locator('#capture-text')).toBeVisible();
 });
 

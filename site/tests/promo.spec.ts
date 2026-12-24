@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { graphicsChip, turnPhone } from './graphics';
+import { tap } from './tap';
 
 test('promo chapters remain reachable and page fits the screen', async ({ page }) => {
   const errors: string[] = [];
@@ -99,10 +100,10 @@ test('Free and Plus line up with their heading and with each other', async ({ pa
 
 test('demo link, current gallery and honest Plus status remain available', async ({ page }) => {
   await page.goto('./');
-  await page.locator('summary').filter({ hasText: 'Was bekomme ich mit Plus?' }).click();
+  await tap(page.locator('summary').filter({ hasText: 'Was bekomme ich mit Plus?' }));
   await expect(page.locator('details[open]')).toContainText('Das optionale Monatsabo wird über Apple gekauft und verwaltet.');
   await expect(page.locator('details[open]')).toContainText('Cloud-Synchronisation und KI sind nicht enthalten.');
-  await page.getByRole('link', { name: 'Mehr App-Einblicke', exact: true }).click();
+  await tap(page.getByRole('link', { name: 'Mehr App-Einblicke', exact: true }));
   await expect(page.getByRole('heading', { level: 1 })).toContainText('So sieht Lernspur');
   for (const img of await page.locator('.grid img').all()) {
     await img.scrollIntoViewIfNeeded();
@@ -111,7 +112,7 @@ test('demo link, current gallery and honest Plus status remain available', async
   await page.getByRole('link', { name: 'lernspur, zur Startseite' }).first().click();
   await expect(page.locator('.store-availability')).toContainText('Noch nicht im App Store');
   await expect(page.locator(':is(a, button) .store-badge')).toHaveCount(0);
-  await page.getByRole('contentinfo').getByRole('link', { name: 'Demo', exact: true }).click();
+  await tap(page.getByRole('contentinfo').getByRole('link', { name: 'Demo', exact: true }));
   await expect(page.locator('#capture-text')).toBeVisible();
   await expect(page.locator('#save-capture')).toBeDisabled();
 });

@@ -1,0 +1,89 @@
+/*
+ * Reading and touch on the home page: text sizes, line height, contrast, tap areas and button states.
+ * Loaded after style.css, which holds the layout. In the build shell.css can come after this file, so what differs from it needs a stronger selector. The sizes (--text-*) and --focus come from shell.css.
+ */
+
+/* Labels, links and buttons */
+.eyebrow{font-size:var(--text-label);letter-spacing:.08em}
+.story,.plan-plus{--focus:#e6eccb}
+
+/* First screen */
+.hero-description{font-size:1.125rem;line-height:1.6}
+.floating-note{font-size:var(--text-small)}
+.scene-caption{bottom:-22px;font-size:var(--text-label);letter-spacing:0}
+
+/* The idea */
+.statement h2{margin-top:0;letter-spacing:-.025em;text-wrap:balance}
+.statement-footer{font-size:var(--text-small);line-height:1.5}
+
+/* The chapters */
+.story-heading h2{letter-spacing:-.025em}
+.story-heading .eyebrow{color:#c7d2bf}
+.story-count{font:var(--text-label)/1.5 var(--mono);letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.story-controls button:active:not(:disabled){background:#b4c8a34d}
+.story-number{color:#4f6146}
+.story-copy .eyebrow{font-size:var(--text-label)}
+.story-copy h3{letter-spacing:-.03em;text-wrap:balance}
+.story-copy>p:not(.eyebrow){max-width:24em;font-size:var(--text-body);line-height:1.6;color:#4d5b4a;text-wrap:pretty}
+.story-foot{padding-right:16px;font-size:var(--text-small);color:#4d5b4a;text-wrap:balance}
+.swipe-hint,html:not(.js) .swipe-hint{font-size:var(--text-small);letter-spacing:0}
+
+/* Your way */
+.paper-caption{font-size:var(--text-label);letter-spacing:.06em}
+.learning-paper p{max-width:none;padding-right:64px;font-size:var(--text-small);line-height:1.6;overflow:hidden}
+.module-chip{font-size:var(--text-small)}
+.module-chip span{color:#54683f}
+.learning h2,.plans h2,.faq h2{letter-spacing:-.03em;line-height:1.1;text-wrap:balance}
+.learning-copy>p:not(.eyebrow){max-width:32em;font-size:var(--text-body);line-height:1.65;text-wrap:pretty}
+.feature-lines{font-size:1rem;line-height:1.5}
+.feature-lines li{display:flex;align-items:baseline}
+.feature-lines li span{flex:none;font:var(--text-label)/1.5 var(--mono);color:var(--orange-text)}
+
+/* Privacy */
+.privacy h2{letter-spacing:-.03em;text-wrap:balance}
+.privacy>p:not(.eyebrow){font-size:var(--text-body);line-height:1.65}
+.privacy-notes{flex-wrap:wrap;gap:10px 30px;font:500 var(--text-small)/1.5 inherit;font-family:inherit;letter-spacing:0}
+
+/* Free and Plus */
+.plans-intro>p:last-child{font-size:var(--text-body);line-height:1.65}
+.plan-label{font:var(--text-label)/1.5 var(--mono);letter-spacing:.08em}
+.plan-label span{padding:4px 9px;font-size:var(--text-label);letter-spacing:.04em}
+.plan h3{letter-spacing:-.025em;line-height:1.15}
+.price{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 9px;line-height:1.15;letter-spacing:-.035em;font-variant-numeric:lining-nums}
+.price>span{font-size:var(--text-small);white-space:nowrap}
+.plan ul{font-size:1rem;line-height:1.45}
+.plan li{display:flex}
+.plan li::before{flex:none}
+.plan-note{font-size:var(--text-small);line-height:1.6;color:#d0dac7;text-wrap:pretty}
+
+/* The end */
+.outro h2{letter-spacing:-.045em;line-height:1.02}
+@media(max-width:1050px) and (min-width:761px){
+  .floating-note,.module-chip{font-size:var(--text-small)}
+  .hero-pin{gap:44px}
+  .floating-note{left:-4%;bottom:14%}
+  .hero-description{font-size:var(--text-body)}
+}
+@media(max-width:760px){
+  /* The name and the menu stay on screen, so the header no longer scrolls away with the first screen. */
+  .story-heading .eyebrow,.outro .eyebrow{font-size:var(--text-label);letter-spacing:.06em}
+  .hero-description{font-size:var(--text-body);line-height:1.5}
+  .hero .text-link{font-size:1rem;padding:9px 0 7px}
+  .floating-note{left:0;bottom:36%;font-size:var(--text-label)}
+  .statement{padding-bottom:44px}
+  .statement-footer{font-size:var(--text-small)}
+  .story-copy>p:not(.eyebrow){font-size:var(--text-body);line-height:1.55}
+  .story-foot{font-size:var(--text-small)}
+  .story-card{min-height:640px}
+  .module-chip{margin-right:-6px;padding:13px 18px;font-size:var(--text-small)}
+  .privacy-notes{display:grid;justify-content:center;justify-items:start;gap:8px;font-size:1rem}
+  .privacy>p br,.plans-intro>p br{display:none}
+  .privacy>p{text-wrap:balance}
+  .plan .button{padding-inline:18px}
+  .faq summary{font-size:var(--text-body)}
+  .outro .button{font-size:1rem;gap:18px}
+  .outro h2{letter-spacing:-.045em}
+}
+@media(max-width:380px){
+  .outro h2{font-size:58px}
+}
